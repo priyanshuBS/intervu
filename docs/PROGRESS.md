@@ -21,8 +21,15 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] Groq module: timeouts, retries, 429 handling, strict JSON, one retry if invalid
   - [x] Daily limits per user and for the whole app
   - [x] Checked end to end against Neon and Groq with an invented resume
-  - [ ] Checked by a person with real resumes
-- [ ] **Phase 3: text mock interview and report**
+  - [x] Checked by a person with a real resume
+- [x] **Phase 3: text mock interview and report**
+  - [x] Setup: role, resume, job description, type, difficulty, 5 or 10 questions
+  - [x] One question at a time, with follow-ups after vague answers inside the question limit
+  - [x] Every answer is saved at once. Refresh, continue later or end early
+  - [x] Report built in saved steps that continue after a limit
+  - [x] Quotes, corrections, scores and sample answers checked in code
+  - [x] Checked end to end against Neon and Groq with an invented resume, including prompt injection
+  - [ ] Checked by a person with real answers
 - [ ] **Phase 4: voice input and output**
 - [ ] **Phase 5: ATS checker**
 - [ ] **Phase 6: conversation practice**
@@ -33,15 +40,15 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
 
 Each is added by a migration in the phase that first uses it. All belong to a user and are deleted with the account.
 
-| Table                                        | Purpose                                                             |
-| -------------------------------------------- | ------------------------------------------------------------------- |
-| `user`, `session`, `account`, `verification` | Sign-in (done)                                                      |
-| `resumes`                                    | Extracted text and structured profile, not the original file (done) |
-| `usage_events`                               | Model usage per user, for daily limits (done)                       |
-| `interviews`, `interview_turns`              | Setup, questions, original and edited answers, feedback, report     |
-| `job_requirements`                           | Cached job requirements, so ATS scores stay stable                  |
-| `ats_checks`                                 | Score, failed checks and suggestions                                |
-| `conversations`, `conversation_messages`     | Chat, corrections and summary                                       |
+| Table                                        | Purpose                                                                |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| `user`, `session`, `account`, `verification` | Sign-in (done)                                                         |
+| `resumes`                                    | Extracted text and structured profile, not the original file (done)    |
+| `usage_events`                               | Model usage per user, for daily limits (done)                          |
+| `interviews`, `interview_turns`              | Setup, questions, original and edited answers, feedback, report (done) |
+| `job_requirements`                           | Cached job requirements, so ATS scores stay stable                     |
+| `ats_checks`                                 | Score, failed checks and suggestions                                   |
+| `conversations`, `conversation_messages`     | Chat, corrections and summary                                          |
 
 ## Decisions
 
@@ -63,6 +70,13 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **The profile is checked against the resume text in code.** Skills, jobs, projects, schools and certificates that do not appear in the text are dropped.
 - **Resume text is capped at 18,000 characters,** so one request fits in Groq's free limit of 8K tokens per minute.
 - **Wrap queries that carry user content in `hideQueryValues()`,** because Drizzle puts query values in its error messages.
+
+- **Questions are planned in one request** when the interview starts. Each follow-up takes the place of the last planned question. At most 40% are follow-ups. If a follow-up request fails, the next planned question is asked.
+- **The model never decides a final number.** It scores each answer from 0 to 10 per skill. Code limits the scores, caps answers under 10 words at 3 and calculates the totals with fixed weights.
+- **Feedback is verified in `check-feedback.ts`.** Quotes must appear in the answer. Whether a correction is grammar or punctuation is decided in code.
+- **Sample answers cannot invent.** They are written in a separate request, because the model broke the rule when it also had to score. Each sentence must quote a fact from the resume or answer or contain a [blank], and is removed if it adds unknown names or more than a few new words.
+- **Groq error `json_validate_failed` (status 400)** means the model broke the schema, so the request is repeated once.
+- **A 5-question interview uses about 8 chat requests,** so the free plan allows roughly 11 a day for the whole app.
 
 ## Before launch
 
