@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { DeleteButton } from "@/components/delete-button";
 import { AnswerReviews, ReportSummary } from "@/components/interview-report-view";
-import { AnswerForm, ContinueButton } from "@/components/interview-room";
+import { ContinueButton, InterviewRoom } from "@/components/interview-room";
 import { LinkButton } from "@/components/link-button";
 import { ReportBuilder } from "@/components/report-builder";
+import { combineSpeech } from "@/lib/speech";
 import { requireUser } from "@/server/auth/current-user";
 import { getDb } from "@/server/db";
 import { getInterview, type Interview, type Turn } from "@/server/interviews/repository";
@@ -46,6 +47,10 @@ export default async function InterviewPage({ params }: PageProps<"/interviews/[
   );
 }
 
+/** Only answers that were sent as speech: a discarded recording does not count. */
+const spokenStats = ({ answerMode, speech }: Turn) =>
+  answerMode === "voice" && speech ? [speech] : [];
+
 function Content({ interview, turns }: { interview: Interview; turns: Turn[] }) {
   const answered = turns.filter((turn) => turn.answer !== null);
 
@@ -60,7 +65,11 @@ function Content({ interview, turns }: { interview: Interview; turns: Turn[] }) 
   }
   return (
     <>
-      <ReportSummary report={interview.report} role={interview.role} />
+      <ReportSummary
+        report={interview.report}
+        role={interview.role}
+        speech={combineSpeech(answered.flatMap(spokenStats))}
+      />
       <AnswerReviews
         answers={answered.flatMap(({ answer, feedback, ...turn }) =>
           answer !== null && feedback ? [{ ...turn, answer, feedback }] : [],
@@ -103,21 +112,16 @@ function Room({
         ))}
       </div>
       {waiting ? (
-        <>
-          <h1
-            aria-live="polite"
-            className="mb-6 rounded-3xl rounded-bl-none bg-blue p-7 text-2xl leading-snug font-bold text-white sm:p-10 sm:text-4xl sm:leading-tight"
-          >
-            {waiting.question}
-          </h1>
-          <AnswerForm
-            key={waiting.id}
-            interviewId={interview.id}
-            turnId={waiting.id}
-            isLast={turns.length >= questionCount}
-            canEnd={answeredCount > 0}
-          />
-        </>
+        <InterviewRoom
+          interviewId={interview.id}
+          question={{
+            id: waiting.id,
+            text: waiting.question,
+            transcript: waiting.transcript,
+          }}
+          isLast={turns.length >= questionCount}
+          canEnd={answeredCount > 0}
+        />
       ) : (
         <div className="rounded-3xl bg-muted p-7 sm:p-10">
           <h1 className="mb-6 text-2xl font-bold">Your last answer is saved.</h1>

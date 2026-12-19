@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { answerSchema, interviewSetupSchema } from "@/lib/interview";
+import { type AnswerMode, answerSchema, interviewSetupSchema } from "@/lib/interview";
 import { getAi } from "@/server/ai";
 import { AiError } from "@/server/ai/errors";
 import { requireUser } from "@/server/auth/current-user";
@@ -44,6 +44,7 @@ export async function answerQuestionAction(
   interviewId: string,
   turnId: string,
   answer: string,
+  mode: AnswerMode,
 ): Promise<InterviewActionResult> {
   const user = await requireUser();
   const ids = z.object({ interviewId: idSchema, turnId: idSchema });
@@ -55,6 +56,7 @@ export async function answerQuestionAction(
     await answerQuestion(getDb(), getAi(), user.id, {
       ...parsedIds.data,
       answer: parsedAnswer.data,
+      mode: mode === "voice" ? "voice" : "text",
     });
   } catch (error) {
     return { error: errorMessage(error) };

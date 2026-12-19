@@ -41,7 +41,11 @@ export default async function NewInterviewPage() {
 
   return (
     <>
-      <h1 className="display mb-10 text-5xl sm:text-6xl">New interview</h1>
+      <h1 className="display text-5xl sm:text-6xl">New interview</h1>
+      <p className="mt-4 mb-10 max-w-prose text-lg text-muted-foreground">
+        The interviewer asks out loud and you answer out loud. Find a quiet place and
+        allow the microphone when your browser asks.
+      </p>
       <InterviewSetupForm resumes={ready} />
     </>
   );
