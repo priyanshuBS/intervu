@@ -14,6 +14,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/dashboard" aria-label="Intervu dashboard">
             <Wordmark />
           </Link>
+          <nav
+            aria-label="Main"
+            className="mr-auto ml-6 flex gap-6 font-semibold sm:ml-10"
+          >
+            <Link
+              href="/resumes"
+              className="decoration-sun decoration-[3px] underline-offset-8 hover:underline"
+            >
+              Resumes
+            </Link>
+          </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle className="hover:bg-white/15 hover:text-white dark:hover:bg-white/15" />
             <SignOutButton />
