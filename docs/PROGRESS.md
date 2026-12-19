@@ -30,7 +30,15 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] Quotes, corrections, scores and sample answers checked in code
   - [x] Checked end to end against Neon and Groq with an invented resume, including prompt injection
   - [ ] Checked by a person with real answers
-- [ ] **Phase 4: voice input and output**
+- [x] **Phase 4: voice input and output**
+  - [x] Questions read aloud with the browser's own voice
+  - [x] Spoken answers up to 3 minutes, with a live level meter and timer
+  - [x] The microphone opens by itself after the first spoken answer
+  - [x] Transcript shown for checking. The original is kept when it is edited
+  - [x] Words per minute and filler words calculated in code
+  - [x] Typing as a backup. Blocked or missing microphone explained
+  - [x] Checked end to end with a simulated microphone and computer-made speech
+  - [ ] Checked by a person with a real voice, and in Safari and Firefox
 - [ ] **Phase 5: ATS checker**
 - [ ] **Phase 6: conversation practice**
 - [ ] **Phase 7: dashboard and progress**
@@ -77,6 +85,12 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **Sample answers cannot invent.** They are written in a separate request, because the model broke the rule when it also had to score. Each sentence must quote a fact from the resume or answer or contain a [blank], and is removed if it adds unknown names or more than a few new words.
 - **Groq error `json_validate_failed` (status 400)** means the model broke the schema, so the request is repeated once.
 - **A 5-question interview uses about 8 chat requests,** so the free plan allows roughly 11 a day for the whole app.
+
+- **Voice is the default** (asked for on 2026-12-20). Typing is only the backup.
+- **Recordings are never stored.** They go from the request straight to Whisper. If that fails, the browser keeps the recording so the user can try again without repeating the answer.
+- **Whisper gets a style prompt** with hesitations, or it would remove filler words, and names from the resume as spelling hints. It can still miss some, and the report says so.
+- **Speaking time runs from the first to the last word,** so thinking before answering does not lower the pace.
+- **An answer counts as spoken only if the server has a transcript for it.** Spoken answers get no punctuation feedback.
 
 ## Before launch
 

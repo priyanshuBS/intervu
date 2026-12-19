@@ -2,7 +2,7 @@
 
 An interview and communication coach. Practise interviews and conversations, check your resume, and get strict feedback that quotes your own words.
 
-**Status:** phase 3 of 8 (sign-in, resumes and text mock interviews with a full report). See [docs/PROGRESS.md](docs/PROGRESS.md) for what works today and [docs/SPEC.md](docs/SPEC.md) for the full plan.
+**Status:** phase 4 of 8 (sign-in, resumes and spoken mock interviews with a full report). See [docs/PROGRESS.md](docs/PROGRESS.md) for what works today and [docs/SPEC.md](docs/SPEC.md) for the full plan.
 
 ## Stack
 
