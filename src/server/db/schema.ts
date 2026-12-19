@@ -8,8 +8,17 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import type {
+  AnswerMode,
+  Difficulty,
+  InterviewReport,
+  InterviewStatus,
+  InterviewType,
+  TurnFeedback,
+} from "@/lib/interview";
 import type { ResumeFileType, ResumeProfile } from "@/lib/resume";
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
@@ -111,6 +120,59 @@ export const resumes = pgTable(
     updatedAt: updatedAt(),
   },
   (table) => [index("resumes_user_id_created_at_idx").on(table.userId, table.createdAt)],
+);
+
+export const interviews = pgTable(
+  "interviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** A copy, so the interview and its report survive changes to the resume. */
+    profile: jsonb("profile").$type<ResumeProfile>().notNull(),
+    role: text("role").notNull(),
+    jobDescription: text("job_description").notNull(),
+    type: text("type").$type<InterviewType>().notNull(),
+    difficulty: text("difficulty").$type<Difficulty>().notNull(),
+    questionCount: integer("question_count").notNull(),
+    /** Main questions written at the start. Follow-ups use up places from the end. */
+    plannedQuestions: jsonb("planned_questions").$type<string[]>().notNull(),
+    /** active: answering. finished: waiting for the report. reported: done. */
+    status: text("status").$type<InterviewStatus>().default("active").notNull(),
+    overallScore: integer("overall_score"),
+    report: jsonb("report").$type<InterviewReport>(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("interviews_user_id_created_at_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export const interviewTurns = pgTable(
+  "interview_turns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    interviewId: uuid("interview_id")
+      .notNull()
+      .references(() => interviews.id, { onDelete: "cascade" }),
+    /** Starts at 1. Unique per interview, so a double submit cannot ask two questions. */
+    position: integer("position").notNull(),
+    question: text("question").notNull(),
+    isFollowUp: boolean("is_follow_up").default(false).notNull(),
+    answer: text("answer"),
+    answerMode: text("answer_mode").$type<AnswerMode>(),
+    feedback: jsonb("feedback").$type<TurnFeedback>(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    unique("interview_turns_interview_id_position_unique").on(
+      table.interviewId,
+      table.position,
+    ),
+  ],
 );
 
 /** One row per request to an AI model, used for daily limits. Holds no user content. */
