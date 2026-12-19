@@ -4,10 +4,13 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
+import type { ResumeFileType, ResumeProfile } from "@/lib/resume";
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -89,6 +92,42 @@ export const rateLimit = pgTable("rate_limit", {
   count: integer("count").notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
+
+export const resumes = pgTable(
+  "resumes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    fileName: text("file_name").notNull(),
+    fileType: text("file_type").$type<ResumeFileType>().notNull(),
+    /** Known for PDFs only. */
+    pageCount: integer("page_count"),
+    text: text("text").notNull(),
+    /** Null until the text has been summarised, for example when a usage limit was reached. */
+    profile: jsonb("profile").$type<ResumeProfile>(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index("resumes_user_id_created_at_idx").on(table.userId, table.createdAt)],
+);
+
+/** One row per request to an AI model, used for daily limits. Holds no user content. */
+export const usageEvents = pgTable(
+  "usage_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Kept without an owner after account deletion, so the app-wide count stays correct.
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    kind: text("kind").$type<"chat" | "speech">().notNull(),
+    purpose: text("purpose").notNull(),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    createdAt: createdAt(),
+  },
+  (table) => [index("usage_events_kind_created_at_idx").on(table.kind, table.createdAt)],
+);
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),

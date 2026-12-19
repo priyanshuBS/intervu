@@ -2,8 +2,8 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
-import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/server/db/schema";
+import type { Db } from "@/server/db/types";
 import type { SendEmail } from "@/server/email/send-email";
 import { SIGN_IN_CODE_MINUTES, signInCodeEmail } from "@/server/email/sign-in-code";
 import type { Env } from "@/server/env";
@@ -14,11 +14,7 @@ type AuthEnv = Pick<
 >;
 
 /** Takes its dependencies as arguments so tests can run it against an in-memory database. */
-export function createAuth(
-  db: PgDatabase<PgQueryResultHKT, typeof schema>,
-  env: AuthEnv,
-  sendEmail: SendEmail | null,
-) {
+export function createAuth(db: Db, env: AuthEnv, sendEmail: SendEmail | null) {
   // The email plugin ignores delivery errors, so failures are noted here and reported by
   // the `after` hook. Otherwise people would wait for an email that never arrives.
   const failedDeliveries = new WeakSet<Request>();
