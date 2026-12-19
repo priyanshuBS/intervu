@@ -27,10 +27,29 @@ export type JsonRequest<T> = {
   temperature?: number;
 };
 
+const transcriptionSchema = z.object({
+  text: z.string(),
+  segments: z
+    .array(z.object({ start: z.number(), end: z.number(), no_speech_prob: z.number() }))
+    .default([]),
+});
+
+/** Above this, Whisper is guessing words from silence or noise. */
+const NO_SPEECH_PROBABILITY = 0.6;
+
+/** Written the way people talk, so that Whisper keeps hesitations instead of removing them. */
+const TRANSCRIPTION_STYLE = "Umm, so, uh, I was, like, you know, hmm, working on it.";
+
+/** Keeps the prompt below Whisper's limit of 224 tokens. */
+const MAX_SPELLING_HINTS = 400;
+
+export type Transcript = { text: string; seconds: number };
+
 type Config = {
-  client: Pick<Groq, "chat">;
+  client: Pick<Groq, "chat" | "audio">;
   db: Db;
   chatModel: string;
+  speechModel: string;
   limits: UsageLimits;
   sleep?: (milliseconds: number) => Promise<void>;
 };
@@ -57,6 +76,7 @@ export function createAi({
   client,
   db,
   chatModel,
+  speechModel,
   limits,
   sleep = defaultSleep,
 }: Config) {
@@ -91,6 +111,12 @@ export function createAi({
             "busy",
             `The AI service is busy. Try again in ${waitText(wait)}.`,
             wait,
+          );
+        }
+        if (errorCode(error) === "invalid_media_file") {
+          throw new AiError(
+            "failed",
+            "The recording is damaged. Please record it again.",
           );
         }
         throw new AiError("failed", "The AI service did not respond. Please try again.");
@@ -159,7 +185,56 @@ export function createAi({
     throw new AiError("failed", "The AI gave an unusable answer. Please try again.");
   }
 
-  return { generateJson };
+  /** Returns null when the recording has no speech. The audio is not stored anywhere. */
+  async function transcribe(request: {
+    userId: string;
+    audio: File;
+    /** Names that are likely to be said, so that they are spelled correctly. */
+    names: string[];
+  }): Promise<Transcript | null> {
+    const usageId = await reserveUsage(db, limits, {
+      userId: request.userId,
+      kind: "speech",
+      purpose: "interview_answer",
+    });
+    const hints = request.names.join(", ").slice(0, MAX_SPELLING_HINTS);
+    let response;
+    try {
+      response = await callWithRetry(() =>
+        client.audio.transcriptions.create(
+          {
+            file: request.audio,
+            model: speechModel,
+            language: "en",
+            response_format: "verbose_json",
+            temperature: 0,
+            prompt: `${hints} ${TRANSCRIPTION_STYLE}`.trim(),
+          },
+          { timeout: TIMEOUT_MS, maxRetries: 0 },
+        ),
+      );
+    } catch (error) {
+      await releaseUsage(db, usageId);
+      throw error;
+    }
+
+    const parsed = transcriptionSchema.safeParse(response);
+    if (!parsed.success) {
+      throw new AiError(
+        "failed",
+        "The recording could not be turned into text. Try again.",
+      );
+    }
+    const { segments } = parsed.data;
+    const text = parsed.data.text.trim();
+    const isSilent = segments.every(
+      (part) => part.no_speech_prob > NO_SPEECH_PROBABILITY,
+    );
+    if (text === "" || text.endsWith(TRANSCRIPTION_STYLE) || isSilent) return null;
+    return { text, seconds: segments[segments.length - 1].end - segments[0].start };
+  }
+
+  return { generateJson, transcribe };
 }
 
 export type Ai = ReturnType<typeof createAi>;

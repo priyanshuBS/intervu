@@ -19,6 +19,7 @@ import type {
   InterviewType,
   TurnFeedback,
 } from "@/lib/interview";
+import type { SpeechStats } from "@/lib/speech";
 import type { ResumeFileType, ResumeProfile } from "@/lib/resume";
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
@@ -162,6 +163,9 @@ export const interviewTurns = pgTable(
     question: text("question").notNull(),
     isFollowUp: boolean("is_follow_up").default(false).notNull(),
     answer: text("answer"),
+    /** What was heard, kept as it was even if the user edits the answer. */
+    transcript: text("transcript"),
+    speech: jsonb("speech").$type<SpeechStats>(),
     answerMode: text("answer_mode").$type<AnswerMode>(),
     feedback: jsonb("feedback").$type<TurnFeedback>(),
     createdAt: createdAt(),

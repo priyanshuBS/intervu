@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import type { AnswerMode, InterviewReport, TurnFeedback } from "@/lib/interview";
+import type { SpeechStats } from "@/lib/speech";
 import { hideQueryValues } from "@/server/db/hide-query-values";
 import { interviews, interviewTurns } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
@@ -84,6 +85,21 @@ export async function saveAnswer(
     db
       .update(interviewTurns)
       .set({ answer, answerMode })
+      .where(and(eq(interviewTurns.id, turnId), isNull(interviewTurns.answer))),
+  );
+}
+
+/** Replaces an earlier recording, but only until the answer has been sent. */
+export async function saveTranscript(
+  db: Db,
+  turnId: string,
+  transcript: string,
+  speech: SpeechStats,
+) {
+  await hideQueryValues(
+    db
+      .update(interviewTurns)
+      .set({ transcript, speech })
       .where(and(eq(interviewTurns.id, turnId), isNull(interviewTurns.answer))),
   );
 }

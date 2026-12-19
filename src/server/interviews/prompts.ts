@@ -17,6 +17,8 @@ const DIFFICULTY_GUIDE: Record<Difficulty, string> = {
   hard: "Probing, specific questions that test claims in the resume.",
 };
 
+type AnswerInput = { number: number; question: string; answer: string; spoken: boolean };
+
 type Context = {
   userId: string;
   role: string;
@@ -112,7 +114,7 @@ const evaluationSchema = z.object({
 
 export async function evaluateAnswers(
   ai: Ai,
-  context: Context & { answers: { number: number; question: string; answer: string }[] },
+  context: Context & { answers: AnswerInput[] },
 ): Promise<Map<number, Evaluation>> {
   const expected = context.answers.map((item) => item.number);
   const { evaluations } = await ai.generateJson({
@@ -133,6 +135,7 @@ Scores are whole numbers from 0 to 10: 0-2 no real answer, 3-4 vague or weak, 5-
 - missing: up to 3 points about what was weak or left out, most important first.
 - quote: copy the shortest exact phrase from the answer that proves the point, at most 15 words, without adding quotation marks. Use a different phrase for each point. Use "" only when the point is about something that was not said.
 - corrections: up to 4 real grammar or punctuation mistakes. original is the exact wrong words from the answer, and reason is one short sentence. Use [] if there are none. Each mistake appears once. Do not list style preferences or optional commas.
+- When spoken is true, the text is a transcript. Ignore punctuation, capital letters, filler words and words that were probably misheard.
 - Each point is one plain sentence.`,
     input: { role: context.role, resume: context.profile, answers: context.answers },
     maxOutputTokens: 3800,
@@ -147,7 +150,7 @@ export type SampleSentence = { basis: string; sentence: string };
 /** Not verified yet: see `buildSampleAnswer`. */
 export async function writeSampleAnswers(
   ai: Ai,
-  context: Context & { answers: { number: number; question: string; answer: string }[] },
+  context: Context & { answers: AnswerInput[] },
 ): Promise<Map<number, SampleSentence[]>> {
   const expected = context.answers.map((item) => item.number);
   const { samples } = await ai.generateJson({

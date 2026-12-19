@@ -1,4 +1,6 @@
-import type { InterviewSetup } from "@/lib/interview";
+import { type AnswerMode, type InterviewSetup, MAX_ANSWER } from "@/lib/interview";
+import type { ResumeProfile } from "@/lib/resume";
+import { measureSpeech } from "@/lib/speech";
 import type { Ai } from "@/server/ai/create-ai";
 import { AiError } from "@/server/ai/errors";
 import type { Db } from "@/server/db/types";
@@ -26,6 +28,7 @@ import {
   saveAnswer,
   saveFeedback,
   saveReport,
+  saveTranscript,
   type Turn,
 } from "./repository";
 
@@ -90,19 +93,59 @@ export async function startInterview(
   return id;
 }
 
+const spokenNames = ({ experience, projects, education, skills }: ResumeProfile) => [
+  ...experience.map((job) => job.company),
+  ...projects.map((project) => project.name),
+  ...education.map((item) => item.institution),
+  ...skills,
+];
+
+/** Turns a recording into text and saves the text. The user still has to send the answer. */
+export async function transcribeAnswer(
+  db: Db,
+  ai: Ai,
+  userId: string,
+  request: { interviewId: string; turnId: string; audio: File },
+): Promise<string> {
+  const { interview, turns } = await load(db, userId, request.interviewId);
+  const turn = turns.find((item) => item.id === request.turnId);
+  if (!turn) throw new InterviewError(NOT_FOUND);
+  if (interview.status !== "active" || isAnswered(turn)) {
+    throw new InterviewError("This question is already answered. Refresh the page.");
+  }
+  const result = await ai.transcribe({
+    userId,
+    audio: request.audio,
+    names: spokenNames(interview.profile),
+  });
+  if (!result) {
+    throw new InterviewError("No speech was heard. Check your microphone and try again.");
+  }
+  const transcript = result.text.slice(0, MAX_ANSWER);
+  await saveTranscript(
+    db,
+    turn.id,
+    transcript,
+    measureSpeech(transcript, result.seconds),
+  );
+  return transcript;
+}
+
 /** Saves the answer first, so nothing after this point can lose it. */
 export async function answerQuestion(
   db: Db,
   ai: Ai,
   userId: string,
-  request: { interviewId: string; turnId: string; answer: string },
+  request: { interviewId: string; turnId: string; answer: string; mode: AnswerMode },
 ) {
   const { interview, turns } = await load(db, userId, request.interviewId);
   const turn = turns.find((item) => item.id === request.turnId);
   if (!turn) throw new InterviewError(NOT_FOUND);
   if (interview.status !== "active") return;
 
-  await saveAnswer(db, turn.id, request.answer, "text");
+  // Only an answer that really was recorded counts as spoken.
+  const mode = request.mode === "voice" && turn.transcript !== null ? "voice" : "text";
+  await saveAnswer(db, turn.id, request.answer, mode);
   await askNextQuestion(db, ai, userId, interview.id);
 }
 
@@ -226,7 +269,12 @@ export async function runReportStep(
 }
 
 const toInput = (turns: AnsweredTurn[]) =>
-  turns.map(({ position, question, answer }) => ({ number: position, question, answer }));
+  turns.map(({ position, question, answer, answerMode }) => ({
+    number: position,
+    question,
+    answer,
+    spoken: answerMode === "voice",
+  }));
 
 /** Always takes at least one answer, however long it is. */
 function nextBatch(pending: AnsweredTurn[], size: number): AnsweredTurn[] {

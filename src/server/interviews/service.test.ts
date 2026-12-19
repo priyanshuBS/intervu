@@ -10,6 +10,7 @@ import {
   endInterview,
   runReportStep,
   startInterview,
+  transcribeAnswer,
 } from "./service";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -89,7 +90,11 @@ function fakeAi(fail: { purpose?: string } = {}) {
         };
     }
   });
-  return { ai: { generateJson } as unknown as Ai, generateJson };
+  const transcribe = vi.fn<Ai["transcribe"]>(async () => ({
+    text: "Um, I fixed the query",
+    seconds: 5,
+  }));
+  return { ai: { generateJson, transcribe } as unknown as Ai, generateJson, transcribe };
 }
 
 const start = (ai: Ai) =>
@@ -108,6 +113,7 @@ async function answer(ai: Ai, id: string, text: string) {
     interviewId: id,
     turnId: turns.at(-1)!.id,
     answer: text,
+    mode: "text",
   });
 }
 
@@ -142,7 +148,7 @@ describe("interview", () => {
     const { ai } = fakeAi();
     const id = await start(ai);
     const { turns } = await read(id);
-    const request = { interviewId: id, turnId: turns[0].id };
+    const request = { interviewId: id, turnId: turns[0].id, mode: "text" as const };
     await answerQuestion(testDb.db, ai, "a", { ...request, answer: GOOD });
     await answerQuestion(testDb.db, ai, "a", { ...request, answer: "changed" });
     await askNextQuestion(testDb.db, ai, "a", id);
@@ -161,6 +167,7 @@ describe("interview", () => {
         interviewId: id,
         turnId: turns[0].id,
         answer: "x",
+        mode: "text",
       }),
     ).rejects.toThrow("no longer exists");
     await expect(endInterview(testDb.db, "b", id)).rejects.toThrow("no longer exists");
@@ -189,6 +196,54 @@ describe("interview", () => {
     await answer(ai, id, GOOD);
     await endInterview(testDb.db, "a", id);
     expect((await read(id)).interview.status).toBe("finished");
+  });
+});
+
+describe("voice answers", () => {
+  const audio = new File(["audio"], "answer.webm");
+
+  it("keeps the original transcript when the user edits the answer", async () => {
+    const { ai } = fakeAi();
+    const id = await start(ai);
+    const request = { interviewId: id, turnId: (await read(id)).turns[0].id };
+    expect(await transcribeAnswer(testDb.db, ai, "a", { ...request, audio })).toBe(
+      "Um, I fixed the query",
+    );
+    expect((await read(id)).turns[0].answer).toBeNull();
+
+    await answerQuestion(testDb.db, ai, "a", { ...request, answer: GOOD, mode: "voice" });
+    expect((await read(id)).turns[0]).toMatchObject({
+      answer: GOOD,
+      answerMode: "voice",
+      transcript: "Um, I fixed the query",
+      speech: { wordsPerMinute: 60, fillers: [{ word: "um", count: 1 }] },
+    });
+    await expect(
+      transcribeAnswer(testDb.db, ai, "a", { ...request, audio }),
+    ).rejects.toThrow("already answered");
+  });
+
+  it("treats an answer without a recording as typed", async () => {
+    const { ai } = fakeAi();
+    const id = await start(ai);
+    const request = { interviewId: id, turnId: (await read(id)).turns[0].id };
+    await answerQuestion(testDb.db, ai, "a", { ...request, answer: GOOD, mode: "voice" });
+    expect((await read(id)).turns[0].answerMode).toBe("text");
+  });
+
+  it("rejects silence and recordings from other users", async () => {
+    const { ai, transcribe } = fakeAi();
+    const id = await start(ai);
+    const request = { interviewId: id, turnId: (await read(id)).turns[0].id, audio };
+    await expect(transcribeAnswer(testDb.db, ai, "b", request)).rejects.toThrow(
+      "no longer exists",
+    );
+    expect(transcribe).not.toHaveBeenCalled();
+    transcribe.mockResolvedValueOnce(null);
+    await expect(transcribeAnswer(testDb.db, ai, "a", request)).rejects.toThrow(
+      "No speech",
+    );
+    expect((await read(id)).turns[0].transcript).toBeNull();
   });
 });
 

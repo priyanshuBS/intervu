@@ -14,6 +14,7 @@ export function getAi(): Ai {
       client: new Groq({ apiKey: env.GROQ_API_KEY }),
       db: getDb(),
       chatModel: env.GROQ_CHAT_MODEL,
+      speechModel: env.GROQ_STT_MODEL,
       limits: {
         perUser: env.DAILY_AI_REQUESTS_PER_USER,
         total: env.DAILY_AI_REQUESTS_TOTAL,
