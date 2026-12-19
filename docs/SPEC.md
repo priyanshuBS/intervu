@@ -8,11 +8,11 @@ Before writing code, save this full spec to docs/SPEC.md and keep a progress che
 - Next.js (latest stable, App Router), TypeScript strict mode
 - Tailwind CSS + shadcn/ui
 - Neon Postgres + Drizzle ORM with migrations
-- Better Auth with Google login only
+- Better Auth with Google login and emailed sign-in codes
 - Groq API for the LLM and Whisper speech-to-text
 - Browser SpeechSynthesis API for the bot's voice
 - Azure Speech for pronunciation assessment (optional, last phase)
-- Resend for email (optional, last phase)
+- Resend for sign-in codes and report emails (optional: email features are hidden without it)
 - Zod for validation, Vitest for tests
 - Deploy target: Vercel
 
@@ -53,7 +53,7 @@ The free plan is roughly 100 requests/day per model, 8K tokens/minute and 200K t
 ## FEATURES
 
 ### 1. Auth
-- Google login, open to everyone. There is no invite list.
+- Google login and email login (a 6-digit code sent with Resend), open to everyone. There is no invite list.
 - Public pages: landing page, sign-in page, privacy policy and terms.
 - Protect all private pages and API routes on the server. Every query must check that the data belongs to the logged-in user.
 
@@ -110,7 +110,7 @@ The free plan is roughly 100 requests/day per model, 8K tokens/minute and 200K t
 
 ## DESIGN
 - Professional and good-looking, never generic "AI slop".
-- Clean, modern and calm, with its own identity instead of a generic AI template look.
+- Bold, colourful and modern, with its own identity instead of a generic AI template look.
 - Responsive, accessible, light and dark mode.
 - Proper loading, empty and error states. Handle microphone permission being denied.
 

@@ -26,6 +26,10 @@ You need Node.js 22 or newer.
 5. Add this authorized redirect URI: `http://localhost:3000/api/auth/callback/google`
 6. Copy the client ID and secret into `.env.local`.
 
+### Email sign-in
+
+Set `RESEND_API_KEY` and `EMAIL_FROM` to offer emailed sign-in codes. The address in `EMAIL_FROM` must use exactly the domain verified in Resend, including any subdomain. Without both values, only Google sign-in is shown.
+
 ## Commands
 
 | Command               | What it does                                                |

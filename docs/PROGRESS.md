@@ -9,7 +9,7 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] Next.js, Tailwind, shadcn/ui, design tokens, light and dark mode
   - [x] Environment validation at startup
   - [x] Auth tables and first migration
-  - [x] Google sign-in, open to everyone
+  - [x] Google and email code sign-in, open to everyone
   - [x] Server-side protection for private pages
   - [x] Landing, sign-in, privacy and terms pages
   - [x] Migration, sessions and sign-out checked against the real Neon database
@@ -47,10 +47,15 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **Private pages call `requireUser()` themselves.** Layouts do not re-run on client-side navigation.
 - **Groq models confirmed on 2026-12-19:** `openai/gpt-oss-120b` and `whisper-large-v3-turbo` are production models. Free plan, for each: 10 requests/minute and 100 requests/day. Chat: 8K tokens/minute, 200K tokens/day. Whisper: 1,800 audio seconds/hour, 7,200/day.
 
+- **Email codes, not passwords or links.** There is no password to store or reset, and a code works when the email is opened on another device. Codes are hashed, last 10 minutes and allow 5 attempts.
+- **Sign-in limits are stored in the database,** because memory is not shared between serverless instances. Per IP address: 5 emails and 15 code checks in 10 minutes.
+- **Design system.** Flat blocks of ultramarine, yellow, tomato, pink and ink (`--blue`, `--sun`, `--tomato`, `--pink`, `--ink`), the same in both themes. Headlines use the `display` class (Archivo, expanded). Speech bubbles with one square corner are the recurring shape. Text is ink on yellow, tomato and pink, and white on blue and ink.
+
 ## Before launch
 
 - The landing page, privacy policy and terms describe the finished product. Do not publish the site until those features work, and check each claim against the code.
 - Add a contact address to the privacy policy and terms.
+- Resend's free plan has a daily sending limit that all sign-in emails share.
 - Publish the Google app in Google Auth Platform, or only test users can sign in.
 - Set a real domain, `sitemap.xml`, `robots.txt` and social sharing images.
 - The Groq free plan cannot serve many people. Upgrade it or set strict limits first.
