@@ -9,9 +9,11 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] Next.js, Tailwind, shadcn/ui, design tokens, light and dark mode
   - [x] Environment validation at startup
   - [x] Auth tables and first migration
-  - [x] Google sign-in limited to `ALLOWED_EMAILS`
+  - [x] Google sign-in, open to everyone
   - [x] Server-side protection for private pages
-  - [ ] Verified with a real Neon database and real Google credentials
+  - [x] Landing, sign-in, privacy and terms pages
+  - [x] Migration, sessions and sign-out checked against the real Neon database
+  - [ ] Full Google sign-in completed by a person in a browser
 - [ ] **Phase 2: resume upload and profile**
 - [ ] **Phase 3: text mock interview and report**
 - [ ] **Phase 4: voice input and output**
@@ -40,9 +42,18 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **Stable Drizzle (0.45).** The website documents the 1.0 release candidate, so some examples there do not apply.
 - **Cache Components are off.** Almost every page is private and per-user, so there is little to cache.
 - **Google tokens are not stored.** The app only needs Google to prove identity.
-- **The allowlist is checked three times:** at account creation, at sign-in, and on every request.
+- **Public product (changed on 2026-12-20).** The first spec was invite-only. Sign-up is now open, and usage limits protect the quota.
+- **The public site is static.** It loads without the database. Only `/sign-in` checks for a session.
 - **Private pages call `requireUser()` themselves.** Layouts do not re-run on client-side navigation.
 - **Groq models confirmed on 2026-12-19:** `openai/gpt-oss-120b` and `whisper-large-v3-turbo` are production models. Free plan, for each: 10 requests/minute and 100 requests/day. Chat: 8K tokens/minute, 200K tokens/day. Whisper: 1,800 audio seconds/hour, 7,200/day.
+
+## Before launch
+
+- The landing page, privacy policy and terms describe the finished product. Do not publish the site until those features work, and check each claim against the code.
+- Add a contact address to the privacy policy and terms.
+- Publish the Google app in Google Auth Platform, or only test users can sign in.
+- Set a real domain, `sitemap.xml`, `robots.txt` and social sharing images.
+- The Groq free plan cannot serve many people. Upgrade it or set strict limits first.
 
 ## Known issues
 

@@ -1,6 +1,6 @@
 # Intervu: full specification
 
-Build a web app called "Intervu" in this folder. It is an AI interview and communication coach for me and 4-5 friends. Keep it simple, reliable and free to run, but write production-quality code.
+Build a web app called "Intervu" in this folder. It is an AI interview and communication coach that anyone can sign up for: a public, production-level product with a professional website. Keep it simple, reliable and free to run, but write production-quality code.
 
 Before writing code, save this full spec to docs/SPEC.md and keep a progress checklist in docs/PROGRESS.md. Read both at the start of every new session.
 
@@ -37,7 +37,7 @@ Check the current official docs for each library. Do not rely on memory for APIs
 ## SECRETS
 - Create .env.example with empty values and a comment saying where to get each one.
 - I will fill in .env.local myself. Never ask me to paste keys into chat, and never print them.
-- Variables: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GROQ_API_KEY, GROQ_CHAT_MODEL, GROQ_STT_MODEL, ALLOWED_EMAILS, and optional AZURE_SPEECH_KEY, AZURE_SPEECH_REGION, RESEND_API_KEY, EMAIL_FROM.
+- Variables: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GROQ_API_KEY, GROQ_CHAT_MODEL, GROQ_STT_MODEL, and optional AZURE_SPEECH_KEY, AZURE_SPEECH_REGION, RESEND_API_KEY, EMAIL_FROM.
 - Validate env variables at startup with clear errors. The app must still work if the optional ones are missing.
 
 ## GROQ LIMITS
@@ -46,13 +46,15 @@ The free plan is roughly 100 requests/day per model, 8K tokens/minute and 200K t
 - Put all Groq calls in one server-only module with timeouts, limited retries and 429 handling.
 - Keep prompts short. Convert the resume to a compact structured profile once, then reuse it.
 - Use structured JSON output, validated with Zod. Retry once if invalid.
+- The quota is small and shared, so check a configurable app-wide daily limit as well as the per-user one.
 - Record usage per user and enforce a configurable daily limit per user.
 - If a limit is hit, save progress, show a friendly message and let the user resume later.
 
 ## FEATURES
 
 ### 1. Auth
-- Google login. Only emails in ALLOWED_EMAILS can create an account.
+- Google login, open to everyone. There is no invite list.
+- Public pages: landing page, sign-in page, privacy policy and terms.
 - Protect all private pages and API routes on the server. Every query must check that the data belongs to the logged-in user.
 
 ### 2. Resume
@@ -107,6 +109,7 @@ The free plan is roughly 100 requests/day per model, 8K tokens/minute and 200K t
 - Do not log resume text or transcripts. Do not store raw audio after processing.
 
 ## DESIGN
+- Professional and good-looking, never generic "AI slop".
 - Clean, modern and calm, with its own identity instead of a generic AI template look.
 - Responsive, accessible, light and dark mode.
 - Proper loading, empty and error states. Handle microphone permission being denied.
