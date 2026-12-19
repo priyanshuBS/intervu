@@ -113,7 +113,7 @@ export default function LandingPage() {
       <section id="practice" className={`${container} py-20 sm:py-28`}>
         <h2 className={`${sectionTitle} max-w-4xl`}>Three ways to get less nervous</h2>
         <div className="mt-12 grid gap-5 lg:grid-cols-12">
-          <article className="flex flex-col rounded-3xl bg-ink p-7 text-white sm:p-10 lg:col-span-7">
+          <article className="flex flex-col rounded-3xl bg-ink p-7 text-white dark:bg-accent sm:p-10 lg:col-span-7">
             <h3 className="display text-3xl sm:text-4xl">Mock interview</h3>
             <p className="mt-4 max-w-lg text-lg text-white/80">
               HR, technical, behavioral or mixed. Questions come from your resume and the
@@ -247,7 +247,7 @@ export default function LandingPage() {
                 key={question}
                 className="group rounded-2xl bg-muted open:bg-pink open:text-ink"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-xl font-bold outline-none focus-visible:ring-4 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                <summary className="flex list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-xl font-bold outline-none focus-visible:ring-4 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   {question}
                   <span
                     aria-hidden

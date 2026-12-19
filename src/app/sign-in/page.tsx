@@ -46,11 +46,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         </div>
       </aside>
       <div className="flex flex-col px-5 py-5 sm:px-10">
-        <header className="flex items-center justify-between lg:justify-end">
+        <header className="-mx-5 -mt-5 flex items-center justify-between bg-blue px-5 py-4 text-white sm:-mx-10 sm:px-10 lg:m-0 lg:justify-end lg:bg-transparent lg:p-0 lg:text-foreground">
           <Link href="/" aria-label="Intervu home" className="lg:hidden">
             <Wordmark />
           </Link>
-          <ThemeToggle />
+          <ThemeToggle className="max-lg:hover:bg-white/15 max-lg:hover:text-white" />
         </header>
         <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
           <h1 className="display text-5xl">Sign in</h1>

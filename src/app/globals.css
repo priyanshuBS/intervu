@@ -80,25 +80,25 @@
 }
 
 .dark {
-  --background: oklch(0.165 0.035 275);
+  --background: oklch(0.185 0.055 272);
   --foreground: oklch(0.96 0.008 280);
-  --card: oklch(0.225 0.045 275);
+  --card: oklch(0.245 0.07 271);
   --card-foreground: oklch(0.96 0.008 280);
   --popover: oklch(0.25 0.045 275);
   --popover-foreground: oklch(0.96 0.008 280);
-  --primary: oklch(0.74 0.135 275);
+  --primary: var(--sun);
   --primary-foreground: var(--ink);
-  --secondary: oklch(0.3 0.045 275);
+  --secondary: oklch(0.31 0.08 271);
   --secondary-foreground: oklch(0.96 0.008 280);
-  --muted: oklch(0.3 0.045 275);
+  --muted: oklch(0.31 0.08 271);
   --muted-foreground: oklch(0.76 0.03 280);
   --accent: oklch(0.34 0.06 275);
   --accent-foreground: oklch(0.96 0.008 280);
   --destructive: oklch(0.75 0.15 28);
-  --border: oklch(0.35 0.045 275);
-  --input: oklch(0.5 0.05 275);
-  --ring: oklch(0.74 0.135 275);
-  --chart-1: oklch(0.74 0.135 275);
+  --border: oklch(0.38 0.085 271);
+  --input: oklch(0.56 0.1 271);
+  --ring: var(--sun);
+  --chart-1: oklch(0.68 0.17 270);
   --chart-2: var(--tomato);
   --chart-3: var(--sun);
   --chart-4: var(--pink);
@@ -120,6 +120,17 @@
   h2,
   h3 {
     @apply text-balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  ::file-selector-button {
+    cursor: pointer;
   }
   ::selection {
     background: var(--sun);

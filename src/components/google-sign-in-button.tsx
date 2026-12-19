@@ -70,7 +70,7 @@ export function GoogleSignInButton() {
         disabled={pending}
         variant="outline"
         size="xl"
-        className="w-full"
+        className="w-full border-2 border-input bg-white bg-clip-border text-ink hover:bg-sun hover:text-ink dark:border-white dark:bg-white dark:hover:border-sun dark:hover:bg-sun"
       >
         {pending ? (
           <LoaderCircleIcon className="animate-spin" aria-hidden />

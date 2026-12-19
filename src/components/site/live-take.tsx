@@ -76,7 +76,7 @@ export function LiveTake() {
           type="button"
           onClick={toggle}
           aria-label={`${label} the example answer`}
-          className="grid size-14 shrink-0 cursor-pointer place-items-center rounded-full bg-blue text-white transition-transform outline-none hover:scale-105 focus-visible:ring-4 focus-visible:ring-sun"
+          className="grid size-14 shrink-0 place-items-center rounded-full bg-blue text-white transition-transform outline-none hover:scale-105 focus-visible:ring-4 focus-visible:ring-sun"
         >
           <Icon className="size-6 fill-current" aria-hidden />
         </button>

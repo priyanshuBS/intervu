@@ -76,7 +76,7 @@ export function QuestionDealer() {
               setIndex(0);
             }}
             className={cn(
-              "h-11 cursor-pointer rounded-xl border-2 border-ink px-5 font-bold outline-none focus-visible:ring-4 focus-visible:ring-blue",
+              "h-11 rounded-xl border-2 border-ink px-5 font-bold outline-none focus-visible:ring-4 focus-visible:ring-blue",
               name === deck ? "bg-ink text-white" : "hover:bg-ink/10",
             )}
           >
