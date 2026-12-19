@@ -2,20 +2,6 @@ import { z } from "zod";
 
 const optional = z.string().min(1).optional();
 
-const emailList = z
-  .string({ error: "is missing" })
-  .transform((value) =>
-    value
-      .split(",")
-      .map((email) => email.trim().toLowerCase())
-      .filter(Boolean),
-  )
-  .pipe(
-    z
-      .array(z.email({ error: "must be a comma-separated list of valid emails" }))
-      .min(1, "must contain at least one email"),
-  );
-
 const required = z.string({ error: "is missing" });
 
 const envSchema = z
@@ -31,7 +17,6 @@ const envSchema = z
     GOOGLE_CLIENT_ID: required,
     GOOGLE_CLIENT_SECRET: required,
     GROQ_API_KEY: required,
-    ALLOWED_EMAILS: emailList,
     GROQ_CHAT_MODEL: z.string().default("openai/gpt-oss-120b"),
     GROQ_STT_MODEL: z.string().default("whisper-large-v3-turbo"),
     AZURE_SPEECH_KEY: optional,

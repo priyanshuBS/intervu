@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseEnv } from "./env";
 
@@ -8,13 +9,11 @@ const valid = {
   GOOGLE_CLIENT_ID: "id",
   GOOGLE_CLIENT_SECRET: "secret",
   GROQ_API_KEY: "key",
-  ALLOWED_EMAILS: "One@Example.com, two@example.com,",
 };
 
 describe("parseEnv", () => {
-  it("normalises the allowlist and applies model defaults", () => {
+  it("treats empty values as unset and applies model defaults", () => {
     const env = parseEnv({ ...valid, GROQ_CHAT_MODEL: "", AZURE_SPEECH_KEY: "" });
-    expect(env.ALLOWED_EMAILS).toEqual(["one@example.com", "two@example.com"]);
     expect(env.GROQ_CHAT_MODEL).toBe("openai/gpt-oss-120b");
     expect(env.GROQ_STT_MODEL).toBe("whisper-large-v3-turbo");
     expect(env.AZURE_SPEECH_KEY).toBeUndefined();
@@ -41,16 +40,17 @@ describe("parseEnv", () => {
     expect(attempt).not.toThrow(/tiny-secret|mysql:\/\/pw/);
   });
 
-  it("rejects a malformed allowlist", () => {
-    expect(() => parseEnv({ ...valid, ALLOWED_EMAILS: "nope" })).toThrow(
-      /ALLOWED_EMAILS/,
-    );
-    expect(() => parseEnv({ ...valid, ALLOWED_EMAILS: " , " })).toThrow(/at least one/);
-  });
-
   it("rejects half-configured optional services", () => {
     expect(() => parseEnv({ ...valid, RESEND_API_KEY: "key" })).toThrow(
       /EMAIL_FROM is missing/,
     );
   });
+});
+
+it("keeps .env.example free of values, because it is committed", () => {
+  const filled = readFileSync(".env.example", "utf8")
+    .split(/\r?\n/)
+    .filter((line) => /^\w+=\s*\S/.test(line))
+    .map((line) => line.split("=")[0]);
+  expect(filled, "Move these values to .env.local").toEqual([]);
 });

@@ -8,7 +8,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { account, session, user } from "@/server/db/schema";
+import { account, user } from "@/server/db/schema";
 import { createTestDb } from "@/test/db";
 import { createAuth } from "./create-auth";
 
@@ -18,7 +18,6 @@ const env = {
   BETTER_AUTH_URL: BASE,
   GOOGLE_CLIENT_ID: "client-id",
   GOOGLE_CLIENT_SECRET: "client-secret",
-  ALLOWED_EMAILS: ["friend@example.com"],
 };
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -39,14 +38,8 @@ const cookieHeader = (response: Response) =>
     .join("; ");
 
 /** Runs the real OAuth redirect flow. Only Google's token endpoint is faked. */
-async function signInAs(
-  email: string,
-  options: { verified?: boolean; allowed?: string[] } = {},
-) {
-  const auth = createAuth(testDb.db, {
-    ...env,
-    ALLOWED_EMAILS: options.allowed ?? env.ALLOWED_EMAILS,
-  });
+async function signInAs(email: string, verified = true) {
+  const auth = createAuth(testDb.db, env);
   const start = await auth.handler(
     new Request(`${BASE}/api/auth/sign-in/social`, {
       method: "POST",
@@ -54,7 +47,7 @@ async function signInAs(
       body: JSON.stringify({
         provider: "google",
         callbackURL: "/dashboard",
-        errorCallbackURL: "/",
+        errorCallbackURL: "/sign-in",
       }),
     }),
   );
@@ -68,7 +61,7 @@ async function signInAs(
       aud: env.GOOGLE_CLIENT_ID,
       sub: `google-${email}`,
       email,
-      email_verified: options.verified ?? true,
+      email_verified: verified,
       name: "Test Friend",
       exp: Math.floor(Date.now() / 1000) + 3600,
     }),
@@ -100,7 +93,7 @@ async function signInAs(
 }
 
 describe("Google sign-in", () => {
-  it("creates an account and a working session for an invited email", async () => {
+  it("creates an account and a working session for a new user", async () => {
     const result = await signInAs("Friend@Example.com");
     expect(result.location.pathname).toBe("/dashboard");
     const current = await result.auth.api.getSession({
@@ -121,25 +114,12 @@ describe("Google sign-in", () => {
     });
   });
 
-  it.each([
-    ["an email that is not invited", "stranger@example.com", true],
-    ["an invited but unverified email", "friend@example.com", false],
-  ])("redirects %s without creating anything", async (_, email, verified) => {
-    const result = await signInAs(email, { verified });
+  it("rejects an unverified email without creating anything", async () => {
+    const result = await signInAs("friend@example.com", false);
     expect(result.status).toBe(302);
-    expect(result.location.pathname).toBe("/");
-    expect(result.location.searchParams.get("error")).toBe("not_invited");
+    expect(result.location.pathname).toBe("/sign-in");
+    expect(result.location.searchParams.get("error")).toBe("email_not_verified");
     expect(await testDb.db.select().from(user)).toHaveLength(0);
-  });
-
-  it("blocks an existing user whose email was removed from the allowlist", async () => {
-    await signInAs("friend@example.com");
-    await testDb.db.delete(session);
-    const result = await signInAs("friend@example.com", {
-      allowed: ["other@example.com"],
-    });
-    expect(result.location.searchParams.get("error")).toBe("not_invited");
-    expect(await testDb.db.select().from(session)).toHaveLength(0);
   });
 
   it("offers no email and password sign-up", async () => {

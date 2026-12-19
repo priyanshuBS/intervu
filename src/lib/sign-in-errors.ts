@@ -1,6 +1,6 @@
 const MESSAGES: Record<string, string> = {
-  not_invited:
-    "That Google account is not on the invite list. Ask the owner to add your email, or try another account.",
+  email_not_verified:
+    "Google has not verified that email address. Verify it with Google, or use another account.",
   access_denied: "Google sign-in was cancelled.",
 };
 
