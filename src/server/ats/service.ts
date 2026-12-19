@@ -5,12 +5,10 @@ import type { Ai } from "@/server/ai/create-ai";
 import { hideQueryValues } from "@/server/db/hide-query-values";
 import { atsChecks, jobRequirements } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
+import { UserError } from "@/server/errors";
 import { getResume } from "@/server/resumes/repository";
 import { readRequirements, writeRewrites } from "./prompts";
 import { scoreResume } from "./score";
-
-/** A problem the user can fix. `message` is safe to display. */
-export class AtsError extends Error {}
 
 const MAX_CHECKS_PER_USER = 100;
 
@@ -38,7 +36,7 @@ async function getRequirements(
 
   const requirements = await readRequirements(ai, userId, normalised);
   if (requirements.skills.length === 0) {
-    throw new AtsError(
+    throw new UserError(
       "No skills were found in this job description. Paste the part that lists the requirements, or leave it empty for a general check.",
     );
   }
@@ -56,13 +54,13 @@ export async function runAtsCheck(
   { resumeId, jobDescription }: { resumeId: string; jobDescription: string },
 ): Promise<string> {
   const resume = await getResume(db, userId, resumeId);
-  if (!resume) throw new AtsError("Choose a resume.");
+  if (!resume) throw new UserError("Choose a resume.");
   const [{ value: checks }] = await db
     .select({ value: count() })
     .from(atsChecks)
     .where(eq(atsChecks.userId, userId));
   if (checks >= MAX_CHECKS_PER_USER) {
-    throw new AtsError(
+    throw new UserError(
       `You can keep up to ${MAX_CHECKS_PER_USER} checks. Delete some old ones first.`,
     );
   }
@@ -100,13 +98,13 @@ export async function suggestRewrites(
   id: string,
 ): Promise<Rewrite[]> {
   const check = await getAtsCheck(db, userId, id);
-  if (!check) throw new AtsError("This check no longer exists.");
+  if (!check) throw new UserError("This check no longer exists.");
   if (check.rewrites) return check.rewrites;
   const { weakLines } = check.result;
   if (weakLines.length === 0) return [];
   const rewrites = await writeRewrites(ai, userId, weakLines);
   if (rewrites.length === 0) {
-    throw new AtsError(
+    throw new UserError(
       "No line could be improved without inventing facts. Try again, or follow the fixes above.",
     );
   }

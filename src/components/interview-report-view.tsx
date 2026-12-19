@@ -29,7 +29,7 @@ function Points({ points, empty }: { points: EvidencePoint[]; empty: string }) {
 const fillerText = ({ fillers }: SpeechStats) =>
   fillers.map(({ word, count }) => `“${word}” ${count}×`).join(", ");
 
-function SpeechSummary({ speech }: { speech: SpeechStats }) {
+export function SpeechSummary({ speech }: { speech: SpeechStats }) {
   const total = speech.fillers.reduce((sum, { count }) => sum + count, 0);
   return (
     <section className="mt-5 grid gap-10 rounded-3xl bg-pink p-7 text-ink sm:grid-cols-2 sm:p-12">
@@ -42,7 +42,7 @@ function SpeechSummary({ speech }: { speech: SpeechStats }) {
         <h2 className="text-xl font-bold">Filler words</h2>
         <p className="display mt-3 text-6xl">{total}</p>
         <p className="mt-3 text-lg">
-          {total > 0 ? fillerText(speech) : "None were heard in your answers."}
+          {total > 0 ? fillerText(speech) : "None were heard."}
         </p>
         <p className="mt-2">Counted from the transcript, which can miss some.</p>
       </div>

@@ -68,7 +68,7 @@ const lettersOnly = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
 
-function checkCorrections(
+export function checkCorrections(
   corrections: Correction[],
   answer: string,
   mode: AnswerMode,

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { LinkButton } from "@/components/link-button";
 import { listAtsChecks } from "@/server/ats/service";
+import { topicTitle } from "@/lib/conversation";
 import { requireUser } from "@/server/auth/current-user";
+import { listConversations } from "@/server/conversations/repository";
 import { getDb } from "@/server/db";
 import { listInterviews } from "@/server/interviews/repository";
 import { countResumes } from "@/server/resumes/repository";
@@ -10,10 +12,11 @@ export const metadata: Metadata = { title: "Dashboard", robots: { index: false }
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const [resumeCount, [latest], [latestCheck]] = await Promise.all([
+  const [resumeCount, [latest], [latestCheck], [latestTalk]] = await Promise.all([
     countResumes(getDb(), user.id),
     listInterviews(getDb(), user.id, 1),
     listAtsChecks(getDb(), user.id, 1),
+    listConversations(getDb(), user.id, 1),
   ]);
   // People who sign in by email have no name.
   const firstName = user.name.trim().split(/\s+/)[0];
@@ -80,7 +83,7 @@ export default async function DashboardPage() {
             )}
           </div>
         </section>
-        <section className="rounded-3xl bg-tomato p-7 text-ink sm:p-12 lg:col-span-2">
+        <section className="rounded-3xl bg-tomato p-7 text-ink sm:p-12">
           <h2 className="display text-3xl">
             {latestCheck ? `ATS score: ${latestCheck.score}` : "Check your resume"}
           </h2>
@@ -109,6 +112,38 @@ export default async function DashboardPage() {
               }
             >
               {latestCheck ? "New check" : "Check a resume"}
+            </LinkButton>
+          </div>
+        </section>
+        <section className="rounded-3xl bg-ink p-7 text-white sm:p-12 dark:bg-accent">
+          <h2 className="display text-3xl">
+            {latestTalk?.status === "active" ? "Keep talking" : "Have a conversation"}
+          </h2>
+          <p className="mt-4 mb-8 max-w-prose text-lg break-words">
+            {latestTalk
+              ? `Last topic: ${topicTitle(latestTalk)}`
+              : "Talk about daily life, work or your own topic, with small corrections on the side."}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {latestTalk && (
+              <LinkButton
+                href={`/conversations/${latestTalk.id}`}
+                size="xl"
+                className="bg-sun text-ink hover:bg-white"
+              >
+                {latestTalk.status === "active" ? "Continue" : "See the last one"}
+              </LinkButton>
+            )}
+            <LinkButton
+              href="/conversations"
+              size="xl"
+              className={
+                latestTalk
+                  ? "bg-white text-ink hover:bg-white/80"
+                  : "bg-sun text-ink hover:bg-white"
+              }
+            >
+              {latestTalk ? "New conversation" : "Start talking"}
             </LinkButton>
           </div>
         </section>

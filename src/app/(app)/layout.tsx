@@ -6,6 +6,7 @@ import { requireUser } from "@/server/auth/current-user";
 
 const NAV = [
   { href: "/interviews", label: "Interviews" },
+  { href: "/conversations", label: "Conversation" },
   { href: "/ats", label: "ATS check" },
   { href: "/resumes", label: "Resumes" },
 ];
@@ -22,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
           <nav
             aria-label="Main"
-            className="order-last flex w-full gap-6 font-semibold sm:order-none sm:mr-auto sm:ml-10 sm:w-auto"
+            className="order-last flex w-full flex-wrap gap-x-5 gap-y-2 font-semibold sm:gap-x-6 sm:order-none sm:mr-auto sm:ml-10 sm:w-auto"
           >
             {NAV.map(({ href, label }) => (
               <Link

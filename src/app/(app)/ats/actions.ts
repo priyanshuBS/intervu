@@ -6,21 +6,17 @@ import { z } from "zod";
 import { atsSetupSchema } from "@/lib/ats";
 import { getAi } from "@/server/ai";
 import { AiError } from "@/server/ai/errors";
-import {
-  AtsError,
-  deleteAtsCheck,
-  runAtsCheck,
-  suggestRewrites,
-} from "@/server/ats/service";
+import { deleteAtsCheck, runAtsCheck, suggestRewrites } from "@/server/ats/service";
 import { requireUser } from "@/server/auth/current-user";
 import { getDb } from "@/server/db";
+import { UserError } from "@/server/errors";
 
 export type AtsActionState = { error: string | null };
 
 const idSchema = z.uuid();
 
 function errorMessage(error: unknown): string {
-  if (error instanceof AiError || error instanceof AtsError) return error.message;
+  if (error instanceof AiError || error instanceof UserError) return error.message;
   throw error;
 }
 

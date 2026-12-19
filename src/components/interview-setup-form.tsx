@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { startInterviewAction } from "@/app/(app)/interviews/actions";
 import {
+  Choices,
   fieldStyle,
+  toChoices,
   JobDescriptionField,
   ResumeField,
   type ResumeOption,
@@ -14,47 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DIFFICULTIES, INTERVIEW_TYPES, QUESTION_COUNTS } from "@/lib/interview";
-
-type Choice = { value: string; label: string; hint?: string };
-
-function Choices({
-  legend,
-  name,
-  choices,
-  defaultValue,
-}: {
-  legend: string;
-  name: string;
-  choices: Choice[];
-  defaultValue: string;
-}) {
-  return (
-    <fieldset>
-      <legend className="mb-3 text-lg font-bold">{legend}</legend>
-      <div className="grid gap-3 sm:auto-cols-fr sm:grid-flow-col">
-        {choices.map((choice) => (
-          <label
-            key={choice.value}
-            className="cursor-pointer rounded-2xl border-2 border-input bg-card p-4 transition-colors hover:border-foreground has-checked:border-ink has-checked:bg-sun has-checked:text-ink has-focus-visible:ring-4 has-focus-visible:ring-ring"
-          >
-            <input
-              type="radio"
-              name={name}
-              value={choice.value}
-              defaultChecked={choice.value === defaultValue}
-              className="sr-only"
-            />
-            <span className="block text-lg font-bold">{choice.label}</span>
-            {choice.hint && <span className="mt-1 block text-sm">{choice.hint}</span>}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-const toChoices = (record: Record<string, { label: string; hint: string }>): Choice[] =>
-  Object.entries(record).map(([value, { label, hint }]) => ({ value, label, hint }));
 
 export function InterviewSetupForm({ resumes }: { resumes: ResumeOption[] }) {
   const router = useRouter();

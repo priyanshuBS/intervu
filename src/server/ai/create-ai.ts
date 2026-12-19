@@ -203,7 +203,7 @@ export function createAi({
     const usageId = await reserveUsage(db, limits, {
       userId: request.userId,
       kind: "speech",
-      purpose: "interview_answer",
+      purpose: "recording",
     });
     const hints = request.names.join(", ").slice(0, MAX_SPELLING_HINTS);
     let response;
@@ -253,7 +253,7 @@ export function createAi({
         const usageId = await reserveUsage(db, limits, {
           userId: request.userId,
           kind: "voice",
-          purpose: "interview_question",
+          purpose: "spoken_message",
         });
         try {
           const response = await callWithRetry(() =>
@@ -270,7 +270,7 @@ export function createAi({
       }),
     );
     const audio = joinWavs(files);
-    if (!audio) throw new AiError("failed", "The question could not be read aloud.");
+    if (!audio) throw new AiError("failed", "This could not be read aloud.");
     return audio;
   }
 

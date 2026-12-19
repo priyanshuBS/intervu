@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type {
   AnswerMode,
+  Correction,
   Difficulty,
   InterviewReport,
   InterviewStatus,
@@ -21,6 +22,7 @@ import type {
 } from "@/lib/interview";
 import type { SpeechStats } from "@/lib/speech";
 import type { AtsResult, JobRequirements, ResumeLayout, Rewrite } from "@/lib/ats";
+import type { ConversationStatus, ConversationSummary, Topic } from "@/lib/conversation";
 import type { ResumeFileType, ResumeProfile } from "@/lib/resume";
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
@@ -210,6 +212,55 @@ export const atsChecks = pgTable(
   },
   (table) => [
     index("ats_checks_user_id_created_at_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    topic: text("topic").$type<Topic>().notNull(),
+    /** Empty unless the user wrote their own topic. */
+    customTopic: text("custom_topic").notNull(),
+    /** active: talking. finished: waiting for the summary. summarised: done. */
+    status: text("status").$type<ConversationStatus>().default("active").notNull(),
+    summary: jsonb("summary").$type<ConversationSummary>(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("conversations_user_id_created_at_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+/** One message from the app and the user's reply to it. */
+export const conversationTurns = pgTable(
+  "conversation_turns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    /** Starts at 1. Unique per conversation, so a double submit cannot add two messages. */
+    position: integer("position").notNull(),
+    message: text("message").notNull(),
+    reply: text("reply"),
+    replyMode: text("reply_mode").$type<AnswerMode>(),
+    /** What was heard, kept as it was even if the user edits the reply. */
+    transcript: text("transcript"),
+    speech: jsonb("speech").$type<SpeechStats>(),
+    correction: jsonb("correction").$type<Correction>(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    unique("conversation_turns_conversation_id_position_unique").on(
+      table.conversationId,
+      table.position,
+    ),
   ],
 );
 

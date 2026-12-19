@@ -2,7 +2,7 @@
 
 An interview and communication coach. Practise interviews and conversations, check your resume, and get strict feedback that quotes your own words.
 
-**Status:** phase 5 of 8 (sign-in, resumes, spoken mock interviews with a full report, and the ATS checker). See [docs/PROGRESS.md](docs/PROGRESS.md) for what works today and [docs/SPEC.md](docs/SPEC.md) for the full plan.
+**Status:** phase 6 of 8 (sign-in, resumes, spoken mock interviews with a full report, the ATS checker and conversation practice). See [docs/PROGRESS.md](docs/PROGRESS.md) for what works today and [docs/SPEC.md](docs/SPEC.md) for the full plan.
 
 ## Stack
 
@@ -48,6 +48,6 @@ AI requests are limited per user and for the whole app, because the Groq free pl
 ## Layout
 
 - `src/app`: pages and API routes. Everything in `(app)` requires sign-in.
-- `src/server`: server-only code (environment, database, auth, AI, resumes, interviews, ATS checks)
+- `src/server`: server-only code (environment, database, auth, AI, resumes, interviews, ATS checks, conversations)
 - `src/components`, `src/lib`: shared UI and helpers
 - `drizzle`: database migrations

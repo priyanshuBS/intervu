@@ -8,22 +8,22 @@ import { getAi } from "@/server/ai";
 import { AiError } from "@/server/ai/errors";
 import { requireUser } from "@/server/auth/current-user";
 import { getDb } from "@/server/db";
+import { UserError } from "@/server/errors";
 import { deleteInterview } from "@/server/interviews/repository";
 import {
   answerQuestion,
   askNextQuestion,
   endInterview,
-  InterviewError,
   startInterview,
 } from "@/server/interviews/service";
 
-export type InterviewActionResult = { error: string | null };
+type InterviewActionResult = { error: string | null };
 
 const idSchema = z.uuid();
 const GONE = "This interview no longer exists.";
 
 function errorMessage(error: unknown): string {
-  if (error instanceof AiError || error instanceof InterviewError) return error.message;
+  if (error instanceof AiError || error instanceof UserError) return error.message;
   throw error;
 }
 

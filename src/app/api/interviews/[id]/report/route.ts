@@ -3,7 +3,8 @@ import { getAi } from "@/server/ai";
 import { AiError } from "@/server/ai/errors";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { getDb } from "@/server/db";
-import { InterviewError, runReportStep } from "@/server/interviews/service";
+import { UserError } from "@/server/errors";
+import { runReportStep } from "@/server/interviews/service";
 
 export const maxDuration = 60;
 
@@ -24,7 +25,7 @@ export async function POST(
     return Response.json(await runReportStep(getDb(), getAi(), user.id, id.data));
   } catch (error) {
     if (error instanceof AiError) return fail(503, error.message, error.retryAfterMs);
-    if (error instanceof InterviewError) return fail(409, error.message);
+    if (error instanceof UserError) return fail(409, error.message);
     throw error;
   }
 }

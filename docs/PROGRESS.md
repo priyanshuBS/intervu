@@ -49,7 +49,14 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] Rewrite suggestions that cannot add facts
   - [x] Checked end to end with invented resumes
   - [ ] Checked with real resumes in many different designs
-- [ ] **Phase 6: conversation practice**
+- [x] **Phase 6: conversation practice**
+  - [x] Four topics and a custom one, by voice or text, up to 30 replies
+  - [x] Short answers with one question, and at most one correction per reply, with a switch to hide them
+  - [x] Summary: grammar patterns, better words, fluency, pace, filler words and 3 tips
+  - [x] Replies are saved before the AI answers, so a limit or an error never loses them
+  - [x] Interviews and conversations share the same voice code
+  - [x] Checked end to end with text and a simulated microphone
+  - [ ] Checked by a person with a real voice
 - [ ] **Phase 7: dashboard and progress**
 - [ ] **Phase 8: pronunciation, email and deployment guide**
 
@@ -65,7 +72,7 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 | `interviews`, `interview_turns`              | Setup, questions, original and edited answers, feedback, report (done) |
 | `job_requirements`                           | Cached job requirements, so ATS scores stay stable (done)              |
 | `ats_checks`                                 | Score, failed checks and suggestions (done)                            |
-| `conversations`, `conversation_messages`     | Chat, corrections and summary                                          |
+| `conversations`, `conversation_turns`        | Topic, messages, replies, corrections and summary (done)               |
 
 ## Decisions
 
@@ -97,6 +104,9 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **Job requirements are cached by a hash of the text.** Spacing does not matter. Two people with the same job description get the same list.
 - **Layout is recorded at upload,** because the file is not kept. Resumes from before phase 5 have no layout, so those checks are left out and the result page says so.
 - **One guard for AI-written text** (`src/server/ai/grounding.ts`), used for sample answers and resume rewrites.
+- **One AI request per conversation reply.** It returns the answer and the correction together, because the free plan allows about 100 chat requests a day. First messages are fixed texts.
+- **A wrong correction is worse than a missed one.** The prompt says so, and code drops corrections that are not in the user's words, only change punctuation, or finish a cut-off sentence. On 2026-12-20 the smaller `gpt-oss-20b` left 7 of 7 correct sentences alone and fixed 4 of 4 wrong ones.
+- **Spoken conversation replies are sent at once,** without a check like in interviews, so that talking feels natural.
 - **Groq error `json_validate_failed` (status 400)** means the model broke the schema, so the request is repeated once.
 - **A 5-question interview uses about 8 chat requests,** so the free plan allows roughly 11 a day for the whole app.
 

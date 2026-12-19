@@ -4,6 +4,7 @@ import { measureSpeech } from "@/lib/speech";
 import type { Ai } from "@/server/ai/create-ai";
 import { AiError } from "@/server/ai/errors";
 import type { Db } from "@/server/db/types";
+import { UserError } from "@/server/errors";
 import { getResume } from "@/server/resumes/repository";
 import {
   buildSampleAnswer,
@@ -33,9 +34,6 @@ import {
   type Turn,
 } from "./repository";
 
-/** A problem the user can fix. `message` is safe to display. */
-export class InterviewError extends Error {}
-
 const NOT_FOUND = "This interview no longer exists.";
 
 // One request must stay below Groq's free limit of 8K tokens per minute.
@@ -48,7 +46,7 @@ const isAnswered = (turn: Turn): turn is AnsweredTurn => turn.answer !== null;
 
 async function load(db: Db, userId: string, id: string) {
   const found = await getInterview(db, userId, id);
-  if (!found) throw new InterviewError(NOT_FOUND);
+  if (!found) throw new UserError(NOT_FOUND);
   return found;
 }
 
@@ -59,9 +57,9 @@ export async function startInterview(
   setup: InterviewSetup,
 ): Promise<string> {
   const resume = await getResume(db, userId, setup.resumeId);
-  if (!resume) throw new InterviewError("Choose a resume.");
+  if (!resume) throw new UserError("Choose a resume.");
   if (!resume.profile) {
-    throw new InterviewError("Build the profile of this resume first, then come back.");
+    throw new UserError("Build the profile of this resume first, then come back.");
   }
 
   const { role, jobDescription, type, difficulty, questionCount } = setup;
@@ -103,7 +101,7 @@ export async function speakQuestion(
 ) {
   const { turns } = await load(db, userId, request.interviewId);
   const turn = turns.find((item) => item.id === request.turnId);
-  if (!turn) throw new InterviewError(NOT_FOUND);
+  if (!turn) throw new UserError(NOT_FOUND);
   return ai.speak({ userId, text: turn.question });
 }
 
@@ -123,9 +121,9 @@ export async function transcribeAnswer(
 ): Promise<string> {
   const { interview, turns } = await load(db, userId, request.interviewId);
   const turn = turns.find((item) => item.id === request.turnId);
-  if (!turn) throw new InterviewError(NOT_FOUND);
+  if (!turn) throw new UserError(NOT_FOUND);
   if (interview.status !== "active" || isAnswered(turn)) {
-    throw new InterviewError("This question is already answered. Refresh the page.");
+    throw new UserError("This question is already answered. Refresh the page.");
   }
   const result = await ai.transcribe({
     userId,
@@ -133,7 +131,7 @@ export async function transcribeAnswer(
     names: spokenNames(interview.profile),
   });
   if (!result) {
-    throw new InterviewError("No speech was heard. Check your microphone and try again.");
+    throw new UserError("No speech was heard. Check your microphone and try again.");
   }
   const transcript = result.text.slice(0, MAX_ANSWER);
   await saveTranscript(
@@ -154,7 +152,7 @@ export async function answerQuestion(
 ) {
   const { interview, turns } = await load(db, userId, request.interviewId);
   const turn = turns.find((item) => item.id === request.turnId);
-  if (!turn) throw new InterviewError(NOT_FOUND);
+  if (!turn) throw new UserError(NOT_FOUND);
   if (interview.status !== "active") return;
 
   // Only an answer that really was recorded counts as spoken.
@@ -211,7 +209,7 @@ async function decideFollowUp(
 export async function endInterview(db: Db, userId: string, id: string) {
   const { interview, turns } = await load(db, userId, id);
   if (!turns.some(isAnswered)) {
-    throw new InterviewError("Answer at least one question to get a report.");
+    throw new UserError("Answer at least one question to get a report.");
   }
   await finishInterview(db, interview.id);
 }
@@ -231,8 +229,7 @@ export async function runReportStep(
   const { interview, turns } = await load(db, userId, id);
   const answered = turns.filter(isAnswered);
   const total = answered.length;
-  if (interview.status === "active")
-    throw new InterviewError("Finish the interview first.");
+  if (interview.status === "active") throw new UserError("Finish the interview first.");
   if (interview.status === "reported") return { done: true, evaluated: total, total };
 
   const context = { userId, role: interview.role, profile: interview.profile };
