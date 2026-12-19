@@ -6,7 +6,8 @@ import { AiError, waitText } from "./errors";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type UsageLimits = { perUser: number; total: number };
-export type UsageKind = "chat" | "speech";
+/** chat: text. speech: recordings to text. voice: questions read aloud. */
+export type UsageKind = "chat" | "speech" | "voice";
 
 /**
  * Records a request before it is made, so that parallel requests cannot slip past the limit.

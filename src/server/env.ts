@@ -19,6 +19,8 @@ const envSchema = z
     GROQ_API_KEY: required,
     GROQ_CHAT_MODEL: z.string().default("openai/gpt-oss-120b"),
     GROQ_STT_MODEL: z.string().default("whisper-large-v3-turbo"),
+    GROQ_TTS_MODEL: z.string().default("canopylabs/orpheus-v1-english"),
+    GROQ_TTS_VOICE: z.string().default("hannah"),
     DAILY_AI_REQUESTS_PER_USER: z.coerce.number().int().positive().default(40),
     DAILY_AI_REQUESTS_TOTAL: z.coerce.number().int().positive().default(95),
     AZURE_SPEECH_KEY: optional,

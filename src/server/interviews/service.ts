@@ -93,6 +93,19 @@ export async function startInterview(
   return id;
 }
 
+/** Only questions of the user's own interviews can be read aloud. */
+export async function speakQuestion(
+  db: Db,
+  ai: Ai,
+  userId: string,
+  request: { interviewId: string; turnId: string },
+) {
+  const { turns } = await load(db, userId, request.interviewId);
+  const turn = turns.find((item) => item.id === request.turnId);
+  if (!turn) throw new InterviewError(NOT_FOUND);
+  return ai.speak({ userId, text: turn.question });
+}
+
 const spokenNames = ({ experience, projects, education, skills }: ResumeProfile) => [
   ...experience.map((job) => job.company),
   ...projects.map((project) => project.name),

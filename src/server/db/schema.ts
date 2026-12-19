@@ -186,7 +186,7 @@ export const usageEvents = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     // Kept without an owner after account deletion, so the app-wide count stays correct.
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
-    kind: text("kind").$type<"chat" | "speech">().notNull(),
+    kind: text("kind").$type<"chat" | "speech" | "voice">().notNull(),
     purpose: text("purpose").notNull(),
     inputTokens: integer("input_tokens"),
     outputTokens: integer("output_tokens"),

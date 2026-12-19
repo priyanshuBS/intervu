@@ -114,6 +114,7 @@ function Turn({
   const [unsent, setUnsent] = useState<Blob | null>(null);
   const { pending, error, run } = useAction();
 
+  const turnUrl = `/api/interviews/${interviewId}/turns/${question.id}`;
   const recording = useRef<Recording | null>(null);
   const stopSpeaking = useRef<(() => void) | null>(null);
   /** Changes whenever earlier asynchronous work must no longer have an effect. */
@@ -129,7 +130,7 @@ function Turn({
   function ask(thenListen: boolean) {
     stopSpeaking.current?.();
     setPhase("asking");
-    stopSpeaking.current = speak(question.text, () => {
+    stopSpeaking.current = speak(question.text, `${turnUrl}/voice`, () => {
       if (thenListen) void listen();
       else setPhase("ready");
     });
@@ -170,8 +171,7 @@ function Turn({
     const current = session.current;
     setProblem(null);
     setPhase("transcribing");
-    const url = `/api/interviews/${interviewId}/turns/${question.id}/recording`;
-    const result = await transcribe(url, audio);
+    const result = await transcribe(`${turnUrl}/recording`, audio);
     if (current !== session.current) return;
     if ("transcript" in result) {
       setUnsent(null);
@@ -216,7 +216,7 @@ function Turn({
           onClick={() => {
             if (!showEditor) return ask(false);
             stopSpeaking.current?.();
-            stopSpeaking.current = speak(question.text, () => {});
+            stopSpeaking.current = speak(question.text, `${turnUrl}/voice`, () => {});
           }}
         >
           <Volume2Icon aria-hidden />

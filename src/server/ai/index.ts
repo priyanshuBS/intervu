@@ -15,6 +15,8 @@ export function getAi(): Ai {
       db: getDb(),
       chatModel: env.GROQ_CHAT_MODEL,
       speechModel: env.GROQ_STT_MODEL,
+      voiceModel: env.GROQ_TTS_MODEL,
+      voice: env.GROQ_TTS_VOICE,
       limits: {
         perUser: env.DAILY_AI_REQUESTS_PER_USER,
         total: env.DAILY_AI_REQUESTS_TOTAL,

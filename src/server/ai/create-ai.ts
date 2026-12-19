@@ -2,6 +2,7 @@ import Groq from "groq-sdk";
 import { z } from "zod";
 import type { Db } from "@/server/db/types";
 import { AiError, waitText } from "./errors";
+import { joinWavs, splitForSpeech, toSpeakable } from "./voice-audio";
 import { recordTokens, releaseUsage, reserveUsage, type UsageLimits } from "./usage";
 
 const TIMEOUT_MS = 25_000;
@@ -43,6 +44,9 @@ const TRANSCRIPTION_STYLE = "Umm, so, uh, I was, like, you know, hmm, working on
 /** Keeps the prompt below Whisper's limit of 224 tokens. */
 const MAX_SPELLING_HINTS = 400;
 
+/** The longest text that the voice model accepts. */
+const MAX_VOICE_CHARACTERS = 200;
+
 export type Transcript = { text: string; seconds: number };
 
 type Config = {
@@ -50,6 +54,8 @@ type Config = {
   db: Db;
   chatModel: string;
   speechModel: string;
+  voiceModel: string;
+  voice: string;
   limits: UsageLimits;
   sleep?: (milliseconds: number) => Promise<void>;
 };
@@ -77,6 +83,8 @@ export function createAi({
   db,
   chatModel,
   speechModel,
+  voiceModel,
+  voice,
   limits,
   sleep = defaultSleep,
 }: Config) {
@@ -234,7 +242,39 @@ export function createAi({
     return { text, seconds: segments[segments.length - 1].end - segments[0].start };
   }
 
-  return { generateJson, transcribe };
+  /** Reads text aloud and returns a WAV file. */
+  async function speak(request: {
+    userId: string;
+    text: string;
+  }): Promise<Uint8Array<ArrayBuffer>> {
+    const parts = splitForSpeech(toSpeakable(request.text), MAX_VOICE_CHARACTERS);
+    const files = await Promise.all(
+      parts.map(async (input) => {
+        const usageId = await reserveUsage(db, limits, {
+          userId: request.userId,
+          kind: "voice",
+          purpose: "interview_question",
+        });
+        try {
+          const response = await callWithRetry(() =>
+            client.audio.speech.create(
+              { model: voiceModel, voice, input, response_format: "wav" },
+              { timeout: TIMEOUT_MS, maxRetries: 0 },
+            ),
+          );
+          return new Uint8Array(await response.arrayBuffer());
+        } catch (error) {
+          await releaseUsage(db, usageId);
+          throw error;
+        }
+      }),
+    );
+    const audio = joinWavs(files);
+    if (!audio) throw new AiError("failed", "The question could not be read aloud.");
+    return audio;
+  }
+
+  return { generateJson, transcribe, speak };
 }
 
 export type Ai = ReturnType<typeof createAi>;

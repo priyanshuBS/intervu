@@ -40,13 +40,15 @@ function setup(outcomes: unknown[], limits = { perUser: 5, total: 8 }) {
   const sleep = vi.fn(async () => {});
   const client = {
     chat: { completions: { create } },
-    audio: { transcriptions: { create } },
+    audio: { transcriptions: { create }, speech: { create } },
   } as unknown as Pick<Groq, "chat" | "audio">;
   const ai = createAi({
     client,
     db: testDb.db,
     chatModel: "model",
     speechModel: "speech",
+    voiceModel: "voice",
+    voice: "hannah",
     limits,
     sleep,
   });
@@ -65,7 +67,7 @@ function setup(outcomes: unknown[], limits = { perUser: 5, total: 8 }) {
       audio: new File(["audio"], "answer.webm"),
       names: ["Northwind"],
     });
-  return { ask, listen, create, sleep };
+  return { ai, ask, listen, create, sleep };
 }
 const usage = () => testDb.db.select().from(usageEvents);
 
@@ -194,5 +196,35 @@ describe("transcribe", () => {
       code: "user_limit",
     });
     await setup([reply('{"answer":"ok"}')], limits).ask();
+  });
+});
+
+describe("speak", () => {
+  it("reports missing model terms and gives the reservation back", async () => {
+    const terms = Groq.APIError.generate(
+      400,
+      { error: { code: "model_terms_required" } },
+      "terms",
+      new Headers(),
+    );
+    const { ai, create } = setup([terms]);
+    await expect(ai.speak({ userId: "a", text: "Why?" })).rejects.toMatchObject({
+      code: "failed",
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(await usage()).toHaveLength(0);
+  });
+
+  it("sends long questions in parts that the model accepts", async () => {
+    const { ai, create } = setup([new Response("not audio")]);
+    create.mockImplementation(async () => new Response("not audio"));
+    const text = "Tell me about a project you are proud of. ".repeat(8);
+    await expect(ai.speak({ userId: "a", text })).rejects.toMatchObject({
+      code: "failed",
+    });
+    const inputs = create.mock.calls.map(([body]) => (body as { input: string }).input);
+    expect(inputs.length).toBeGreaterThan(1);
+    expect(inputs.every((input) => input.length <= 200)).toBe(true);
+    expect(inputs.join(" ")).toBe(text.trim());
   });
 });
