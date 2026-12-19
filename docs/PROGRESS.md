@@ -32,7 +32,7 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [ ] Checked by a person with real answers
 - [x] **Phase 4: voice input and output**
   - [x] Questions read aloud, with the browser's voice as a backup
-  - [ ] Natural Groq voice checked with real audio (needs the model's terms accepted in the Groq console)
+  - [x] Natural Groq voice checked with real audio
   - [x] Spoken answers up to 3 minutes, with a live level meter and timer
   - [x] The microphone opens by itself after the first spoken answer
   - [x] Transcript shown for checking. The original is kept when it is edited
@@ -88,7 +88,7 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **A 5-question interview uses about 8 chat requests,** so the free plan allows roughly 11 a day for the whole app.
 
 - **Voice is the default** (asked for on 2026-12-20). Typing is only the backup.
-- **The interviewer's voice is Groq's Orpheus model,** limited to 200 characters per request, so longer questions are split and joined. The audio is cached by the browser, so hearing a question again is free. If Groq fails or a limit is reached, the browser's best voice takes over.
+- **The interviewer's voice is Groq's Orpheus model,** limited to 200 characters per request, so longer questions are split and joined. The audio is cached by the browser, so hearing a question again is free. If Groq fails or a limit is reached, the browser's best voice takes over. The free plan allows 100 requests and, according to Groq's limits page, 3,600 tokens a day. One character costs about one token, so that is roughly 35 questions a day for the whole app.
 - **Recordings are never stored.** They go from the request straight to Whisper. If that fails, the browser keeps the recording so the user can try again without repeating the answer.
 - **Whisper gets a style prompt** with hesitations, or it would remove filler words, and names from the resume as spelling hints. It can still miss some, and the report says so.
 - **Speaking time runs from the first to the last word,** so thinking before answering does not lower the pace.
