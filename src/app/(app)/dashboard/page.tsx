@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/current-user";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
 export default async function DashboardPage() {
   const user = await requireUser();

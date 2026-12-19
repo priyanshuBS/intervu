@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 
 export default function NotFound() {
   return (
@@ -8,9 +7,9 @@ export default function NotFound() {
       <p className="mt-2 text-muted-foreground">
         The link may be wrong, or the item may have been deleted.
       </p>
-      <Link href="/" className={buttonVariants({ size: "lg", className: "mt-6" })}>
+      <LinkButton href="/" size="lg" className="mt-6">
         Go home
-      </Link>
+      </LinkButton>
     </main>
   );
 }

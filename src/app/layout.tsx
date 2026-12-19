@@ -7,9 +7,12 @@ const body = Figtree({ variable: "--font-body", subsets: ["latin"] });
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Intervu", template: "%s · Intervu" },
-  description: "Practise interviews and conversations, and get honest feedback.",
-  robots: { index: false },
+  title: {
+    default: "Intervu: interview practice with honest feedback",
+    template: "%s · Intervu",
+  },
+  description:
+    "Practise interviews by voice or text, check your resume, and get strict feedback that quotes your own words.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
