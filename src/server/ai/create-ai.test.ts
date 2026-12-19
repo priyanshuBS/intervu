@@ -85,6 +85,21 @@ describe("generateJson", () => {
     expect(broken.create).toHaveBeenCalledTimes(2);
   });
 
+  it("asks again when Groq rejects the model's own JSON", async () => {
+    const rejected = Groq.APIError.generate(
+      400,
+      { error: { code: "json_validate_failed" } },
+      "bad",
+      new Headers(),
+    );
+    expect(await setup([rejected, reply('{"answer":"ok"}')]).ask()).toEqual({
+      answer: "ok",
+    });
+    const broken = setup([rejected]);
+    await expect(broken.ask()).rejects.toMatchObject({ code: "failed" });
+    expect(broken.create).toHaveBeenCalledTimes(2);
+  });
+
   it("waits out a short rate limit", async () => {
     const { ask, sleep } = setup([rateLimit(3), reply('{"answer":"ok"}')]);
     expect(await ask()).toEqual({ answer: "ok" });

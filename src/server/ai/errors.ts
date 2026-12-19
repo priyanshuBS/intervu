@@ -5,6 +5,8 @@ export class AiError extends Error {
   constructor(
     readonly code: AiErrorCode,
     message: string,
+    /** Set when trying again after this time is likely to work. */
+    readonly retryAfterMs?: number,
   ) {
     super(message);
     this.name = "AiError";

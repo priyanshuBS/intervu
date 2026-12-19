@@ -21,6 +21,10 @@ export type JsonRequest<T> = {
   /** Untrusted content. It is sent as JSON so it cannot be confused with the prompt. */
   input: Record<string, unknown>;
   maxOutputTokens: number;
+  /** "medium" follows complex rules better but uses more output tokens. */
+  effort?: "low" | "medium";
+  /** Higher gives more variety. */
+  temperature?: number;
 };
 
 type Config = {
@@ -39,6 +43,16 @@ function retryAfterMs(error: InstanceType<typeof Groq.APIError>): number {
   return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 2_000;
 }
 
+/** Groq's own error code, such as `json_validate_failed`. */
+function errorCode(error: unknown): string | undefined {
+  if (!(error instanceof Groq.APIError)) return undefined;
+  const body = error.error as { error?: { code?: unknown } } | undefined;
+  return typeof body?.error?.code === "string" ? body.error.code : undefined;
+}
+
+/** Groq answers with status 400 when the model's output did not match the schema. */
+const isInvalidOutput = (error: unknown) => errorCode(error) === "json_validate_failed";
+
 export function createAi({
   client,
   db,
@@ -52,10 +66,13 @@ export function createAi({
       try {
         return await call();
       } catch (error) {
-        // Error bodies can echo the prompt, so only the type and status are logged.
+        if (isInvalidOutput(error)) throw error;
+        // Error bodies can echo the prompt, so only the type, status and code are logged.
         const status = error instanceof Groq.APIError ? error.status : undefined;
         const name = error instanceof Error ? error.constructor.name : "unknown";
-        console.error(`Groq request failed: ${name} ${status ?? ""}`.trim());
+        console.error(
+          `Groq request failed: ${name} ${status ?? ""} ${errorCode(error) ?? ""}`.trim(),
+        );
 
         const rateLimited = error instanceof Groq.RateLimitError;
         const wait = rateLimited ? retryAfterMs(error) : 500;
@@ -73,6 +90,7 @@ export function createAi({
           throw new AiError(
             "busy",
             `The AI service is busy. Try again in ${waitText(wait)}.`,
+            wait,
           );
         }
         throw new AiError("failed", "The AI service did not respond. Please try again.");
@@ -83,6 +101,9 @@ export function createAi({
   /** Asks the chat model for JSON that matches `schema`. Asks once more if it does not. */
   async function generateJson<T>(request: JsonRequest<T>): Promise<T> {
     const jsonSchema = z.toJSONSchema(request.schema) as Record<string, unknown>;
+    const keys = Object.keys(jsonSchema.properties ?? {}).join(", ");
+    // Without this the model often returns a bare list, which Groq rejects.
+    const formatRule = `Reply with one JSON object with the top-level keys: ${keys}.`;
 
     for (let attempt = 0; attempt < 2; attempt++) {
       const usageId = await reserveUsage(db, limits, {
@@ -100,7 +121,7 @@ export function createAi({
               messages: [
                 {
                   role: "system",
-                  content: `${request.instructions}\n\n${UNTRUSTED_DATA_RULE}`,
+                  content: `${request.instructions}\n\n${UNTRUSTED_DATA_RULE}\n${formatRule}`,
                 },
                 { role: "user", content: JSON.stringify(request.input) },
               ],
@@ -108,14 +129,18 @@ export function createAi({
                 type: "json_schema",
                 json_schema: { name: request.purpose, strict: true, schema: jsonSchema },
               },
-              reasoning_effort: "low",
-              temperature: 0.3,
+              reasoning_effort: request.effort ?? "low",
+              temperature: request.temperature ?? 0.3,
               max_completion_tokens: request.maxOutputTokens,
             },
             { timeout: TIMEOUT_MS, maxRetries: 0 },
           ),
         );
       } catch (error) {
+        if (isInvalidOutput(error)) {
+          console.error(`Groq rejected its own JSON for ${request.purpose}`);
+          continue;
+        }
         await releaseUsage(db, usageId);
         throw error;
       }
