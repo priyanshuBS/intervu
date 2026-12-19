@@ -4,11 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BuildProfileButton } from "@/components/build-profile-button";
-import { DeleteResumeButton } from "@/components/delete-resume-button";
+import { DeleteButton } from "@/components/delete-button";
 import { ResumeProfileView } from "@/components/resume-profile-view";
 import { requireUser } from "@/server/auth/current-user";
 import { getDb } from "@/server/db";
 import { getResume } from "@/server/resumes/repository";
+import { deleteResumeAction } from "../actions";
 
 export const metadata: Metadata = { title: "Resume", robots: { index: false } };
 
@@ -32,7 +33,11 @@ export default async function ResumePage({ params }: PageProps<"/resumes/[id]">)
           <ArrowLeftIcon className="size-5" aria-hidden />
           All resumes
         </Link>
-        <DeleteResumeButton id={resume.id} fileName={resume.fileName} />
+        <DeleteButton
+          title="Delete this resume?"
+          description={`${resume.fileName} and its profile will be removed for good.`}
+          action={deleteResumeAction.bind(null, resume.id)}
+        />
       </div>
 
       {profile ? (

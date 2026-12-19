@@ -1,0 +1,129 @@
+import { ArrowLeftIcon } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { DeleteButton } from "@/components/delete-button";
+import { AnswerReviews, ReportSummary } from "@/components/interview-report-view";
+import { AnswerForm, ContinueButton } from "@/components/interview-room";
+import { LinkButton } from "@/components/link-button";
+import { ReportBuilder } from "@/components/report-builder";
+import { requireUser } from "@/server/auth/current-user";
+import { getDb } from "@/server/db";
+import { getInterview, type Interview, type Turn } from "@/server/interviews/repository";
+import { deleteInterviewAction } from "../actions";
+
+export const metadata: Metadata = { title: "Interview", robots: { index: false } };
+
+// Server actions on this page can make an AI call.
+export const maxDuration = 60;
+
+export default async function InterviewPage({ params }: PageProps<"/interviews/[id]">) {
+  const user = await requireUser();
+  const id = z.uuid().safeParse((await params).id);
+  const found = id.success ? await getInterview(getDb(), user.id, id.data) : null;
+  if (!found) notFound();
+  const { interview, turns } = found;
+
+  return (
+    <>
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <Link
+          href="/interviews"
+          className="flex items-center gap-2 font-bold underline-offset-4 hover:underline"
+        >
+          <ArrowLeftIcon className="size-5" aria-hidden />
+          All interviews
+        </Link>
+        <DeleteButton
+          title="Delete this interview?"
+          description="Your answers and the report will be removed for good."
+          action={deleteInterviewAction.bind(null, interview.id)}
+        />
+      </div>
+      <Content interview={interview} turns={turns} />
+    </>
+  );
+}
+
+function Content({ interview, turns }: { interview: Interview; turns: Turn[] }) {
+  const answered = turns.filter((turn) => turn.answer !== null);
+
+  if (interview.status === "active") {
+    return <Room interview={interview} turns={turns} answeredCount={answered.length} />;
+  }
+  if (!interview.report) {
+    const evaluated = answered.filter((turn) => turn.feedback !== null).length;
+    return (
+      <ReportBuilder id={interview.id} evaluated={evaluated} total={answered.length} />
+    );
+  }
+  return (
+    <>
+      <ReportSummary report={interview.report} role={interview.role} />
+      <AnswerReviews
+        answers={answered.flatMap(({ answer, feedback, ...turn }) =>
+          answer !== null && feedback ? [{ ...turn, answer, feedback }] : [],
+        )}
+      />
+      <div className="border-t-2 border-foreground pt-10">
+        <LinkButton href="/interviews/new" size="xl">
+          Practise again
+        </LinkButton>
+      </div>
+    </>
+  );
+}
+
+function Room({
+  interview,
+  turns,
+  answeredCount,
+}: {
+  interview: Interview;
+  turns: Turn[];
+  answeredCount: number;
+}) {
+  const current = turns.at(-1);
+  const waiting = current?.answer === null ? current : null;
+  const { questionCount } = interview;
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <p className="mb-3 font-semibold">
+        {interview.role}, question {Math.min(answeredCount + 1, questionCount)} of{" "}
+        {questionCount}
+      </p>
+      <div aria-hidden className="mb-6 flex gap-1.5">
+        {Array.from({ length: questionCount }, (_, index) => (
+          <span
+            key={index}
+            className={`h-2 flex-1 rounded-sm ${index < answeredCount ? "bg-primary" : "bg-muted"}`}
+          />
+        ))}
+      </div>
+      {waiting ? (
+        <>
+          <h1
+            aria-live="polite"
+            className="mb-6 rounded-3xl rounded-bl-none bg-blue p-7 text-2xl leading-snug font-bold text-white sm:p-10 sm:text-4xl sm:leading-tight"
+          >
+            {waiting.question}
+          </h1>
+          <AnswerForm
+            key={waiting.id}
+            interviewId={interview.id}
+            turnId={waiting.id}
+            isLast={turns.length >= questionCount}
+            canEnd={answeredCount > 0}
+          />
+        </>
+      ) : (
+        <div className="rounded-3xl bg-muted p-7 sm:p-10">
+          <h1 className="mb-6 text-2xl font-bold">Your last answer is saved.</h1>
+          <ContinueButton interviewId={interview.id} />
+        </div>
+      )}
+    </div>
+  );
+}

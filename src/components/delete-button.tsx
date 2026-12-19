@@ -2,7 +2,6 @@
 
 import { Trash2Icon } from "lucide-react";
 import { useTransition } from "react";
-import { deleteResumeAction } from "@/app/(app)/resumes/actions";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -15,7 +14,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-export function DeleteResumeButton({ id, fileName }: { id: string; fileName: string }) {
+type DeleteButtonProps = {
+  title: string;
+  description: string;
+  /** A server action that deletes the item and redirects. */
+  action: () => Promise<void>;
+};
+
+export function DeleteButton({ title, description, action }: DeleteButtonProps) {
   const [pending, startTransition] = useTransition();
 
   return (
@@ -26,11 +32,9 @@ export function DeleteResumeButton({ id, fileName }: { id: string; fileName: str
       </AlertDialogTrigger>
       <AlertDialogContent className="rounded-3xl p-7 sm:max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle className="display text-3xl">
-            Delete this resume?
-          </AlertDialogTitle>
+          <AlertDialogTitle className="display text-3xl">{title}</AlertDialogTitle>
           <AlertDialogDescription className="mt-2 text-base break-words">
-            {fileName} and its profile will be removed for good.
+            {description}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="m-0 mt-4 border-0 bg-transparent p-0">
@@ -41,7 +45,7 @@ export function DeleteResumeButton({ id, fileName }: { id: string; fileName: str
             size="xl"
             className="bg-tomato text-ink hover:bg-tomato/85"
             disabled={pending}
-            onClick={() => startTransition(() => deleteResumeAction(id))}
+            onClick={() => startTransition(() => action())}
           >
             {pending ? "Deleting…" : "Delete"}
           </Button>

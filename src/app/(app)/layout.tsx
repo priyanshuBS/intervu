@@ -4,26 +4,34 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { requireUser } from "@/server/auth/current-user";
 
+const NAV = [
+  { href: "/interviews", label: "Interviews" },
+  { href: "/resumes", label: "Resumes" },
+];
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   await requireUser();
 
   return (
     <>
       <header className="bg-ink text-white">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-y-3 px-5 py-3 sm:px-8">
           <Link href="/dashboard" aria-label="Intervu dashboard">
             <Wordmark />
           </Link>
           <nav
             aria-label="Main"
-            className="mr-auto ml-6 flex gap-6 font-semibold sm:ml-10"
+            className="order-last flex w-full gap-6 font-semibold sm:order-none sm:mr-auto sm:ml-10 sm:w-auto"
           >
-            <Link
-              href="/resumes"
-              className="decoration-sun decoration-[3px] underline-offset-8 hover:underline"
-            >
-              Resumes
-            </Link>
+            {NAV.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className="decoration-sun decoration-[3px] underline-offset-8 hover:underline"
+              >
+                {label}
+              </Link>
+            ))}
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle className="hover:bg-white/15 hover:text-white dark:hover:bg-white/15" />

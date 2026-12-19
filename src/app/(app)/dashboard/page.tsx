@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import { LinkButton } from "@/components/link-button";
 import { requireUser } from "@/server/auth/current-user";
 import { getDb } from "@/server/db";
+import { listInterviews } from "@/server/interviews/repository";
 import { countResumes } from "@/server/resumes/repository";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const resumeCount = await countResumes(getDb(), user.id);
+  const [resumeCount, [latest]] = await Promise.all([
+    countResumes(getDb(), user.id),
+    listInterviews(getDb(), user.id, 1),
+  ]);
   // People who sign in by email have no name.
   const firstName = user.name.trim().split(/\s+/)[0];
 
@@ -41,11 +45,38 @@ export default async function DashboardPage() {
           </LinkButton>
         </section>
         <section className="rounded-3xl bg-pink p-7 text-ink sm:p-12">
-          <h2 className="display text-3xl">No practice yet</h2>
-          <p className="mt-4 max-w-prose text-lg">
-            Mock interviews are being built next. Your reports and progress will appear
-            here.
+          <h2 className="display text-3xl">
+            {!latest
+              ? "Practise an interview"
+              : latest.status === "reported"
+                ? `Last score: ${latest.overallScore}`
+                : "Pick up where you left off"}
+          </h2>
+          <p className="mt-4 mb-8 max-w-prose text-lg break-words">
+            {latest
+              ? latest.role
+              : "Five or ten questions about your own work, then an honest report."}
           </p>
+          <div className="flex flex-wrap gap-3">
+            {latest && (
+              <LinkButton
+                href={`/interviews/${latest.id}`}
+                size="xl"
+                className="bg-ink text-white hover:bg-ink/85"
+              >
+                {latest.status === "reported" ? "See the report" : "Continue"}
+              </LinkButton>
+            )}
+            {(!latest || latest.status === "reported") && (
+              <LinkButton
+                href="/interviews/new"
+                size="xl"
+                className="bg-white text-ink hover:bg-white/80"
+              >
+                New interview
+              </LinkButton>
+            )}
+          </div>
         </section>
       </div>
     </>
