@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LinkButton } from "@/components/link-button";
+import { listAtsChecks } from "@/server/ats/service";
 import { requireUser } from "@/server/auth/current-user";
 import { getDb } from "@/server/db";
 import { listInterviews } from "@/server/interviews/repository";
@@ -9,9 +10,10 @@ export const metadata: Metadata = { title: "Dashboard", robots: { index: false }
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const [resumeCount, [latest]] = await Promise.all([
+  const [resumeCount, [latest], [latestCheck]] = await Promise.all([
     countResumes(getDb(), user.id),
     listInterviews(getDb(), user.id, 1),
+    listAtsChecks(getDb(), user.id, 1),
   ]);
   // People who sign in by email have no name.
   const firstName = user.name.trim().split(/\s+/)[0];
@@ -76,6 +78,38 @@ export default async function DashboardPage() {
                 New interview
               </LinkButton>
             )}
+          </div>
+        </section>
+        <section className="rounded-3xl bg-tomato p-7 text-ink sm:p-12 lg:col-span-2">
+          <h2 className="display text-3xl">
+            {latestCheck ? `ATS score: ${latestCheck.score}` : "Check your resume"}
+          </h2>
+          <p className="mt-4 mb-8 max-w-prose text-lg break-words">
+            {latestCheck
+              ? `${latestCheck.fileName}, ${latestCheck.isGeneral ? "general check" : (latestCheck.jobTitle ?? "matched with a job")}`
+              : "See which skills a job asks for that your resume does not show, and what software could misread."}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {latestCheck && (
+              <LinkButton
+                href={`/ats/${latestCheck.id}`}
+                size="xl"
+                className="bg-ink text-white hover:bg-ink/85"
+              >
+                See the result
+              </LinkButton>
+            )}
+            <LinkButton
+              href="/ats"
+              size="xl"
+              className={
+                latestCheck
+                  ? "bg-white text-ink hover:bg-white/80"
+                  : "bg-ink text-white hover:bg-ink/85"
+              }
+            >
+              {latestCheck ? "New check" : "Check a resume"}
+            </LinkButton>
           </div>
         </section>
       </div>

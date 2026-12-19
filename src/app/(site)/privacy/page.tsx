@@ -28,6 +28,7 @@ const sections = [
     title: "Services that process it",
     paragraphs: [
       "Google handles sign-in if you choose it, and Resend delivers the codes and reports we email you. Neon hosts the database and Vercel hosts the website. Groq receives resume text, job descriptions, answers and recordings in order to transcribe them and write questions and feedback.",
+      "We keep the job title and list of skills read from a job description for reuse, so that resume scores stay the same. That list is not linked to you and stays after you delete your data.",
       "If you use pronunciation practice, Microsoft Azure processes that recording.",
     ],
   },

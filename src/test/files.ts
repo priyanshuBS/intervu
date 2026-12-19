@@ -16,10 +16,17 @@ export const SAMPLE_RESUME_LINES = [
   "TypeScript, Node.js, React, PostgreSQL, Docker, C++",
 ];
 
-/** Builds a minimal valid PDF with one text line per entry. */
-export function makePdf(lines: string[], pages = 1): Uint8Array {
-  const escaped = lines.map((line) => line.replace(/[\\()]/g, "\\$&"));
-  const stream = `BT /F1 11 Tf 14 TL 50 780 Td ${escaped.map((line) => `(${line}) Tj T*`).join(" ")} ET`;
+/** Builds a minimal valid PDF with one text line per entry, and an optional second column. */
+export function makePdf(
+  lines: string[],
+  pages = 1,
+  rightColumn: string[] = [],
+): Uint8Array {
+  const column = (texts: string[], x: number) => {
+    const escaped = texts.map((line) => line.replace(/[\\()]/g, "\\$&"));
+    return `BT /F1 11 Tf 14 TL ${x} 780 Td ${escaped.map((line) => `(${line}) Tj T*`).join(" ")} ET`;
+  };
+  const stream = `${column(lines, 50)} ${column(rightColumn, 330)}`;
   const pageIds = Array.from({ length: pages }, (_, i) => 5 + i);
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { isQuoted } from "@/server/ai/grounding";
 import type { Evaluation } from "./prompts";
 import {
   buildSampleAnswer,
   calculateScores,
   checkEvidence,
   checkEvaluation,
-  isQuoted,
 } from "./check-feedback";
 
 const scores = (value: number) => ({

@@ -35,7 +35,7 @@ export default async function ResumePage({ params }: PageProps<"/resumes/[id]">)
         </Link>
         <DeleteButton
           title="Delete this resume?"
-          description={`${resume.fileName} and its profile will be removed for good.`}
+          description={`${resume.fileName} and its profile will be removed for good. Past interviews and ATS checks stay until you delete them.`}
           action={deleteResumeAction.bind(null, resume.id)}
         />
       </div>

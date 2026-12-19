@@ -10,6 +10,7 @@ import {
   type TurnFeedback,
 } from "@/lib/interview";
 import type { ResumeProfile } from "@/lib/resume";
+import { isQuoted, keepGrounded, straighten } from "@/server/ai/grounding";
 import type { Evaluation, SampleSentence } from "./prompts";
 
 // The model's feedback is never trusted as it is. These functions keep only what can be
@@ -28,25 +29,6 @@ const WEIGHTS: Record<Skill, number> = {
   communication: 0.1,
   grammar: 0.1,
 };
-
-const straighten = (text: string) =>
-  text
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[‐-―]/g, "-")
-    .replace(/\s+/g, " ")
-    .trim();
-
-/** True when `quote` appears word for word in one of the sources. */
-export function isQuoted(quote: string, sources: string[]): boolean {
-  const wanted = straighten(quote)
-    .toLowerCase()
-    .replace(/^[."']+|[."']+$/g, "");
-  return (
-    wanted !== "" &&
-    sources.some((source) => straighten(source).toLowerCase().includes(wanted))
-  );
-}
 
 const MIN_OVERLAP_WORDS = 3;
 
@@ -115,39 +97,12 @@ function checkCorrections(
   );
 }
 
-const NUMBER = /\d+(?:[.,]\d+)*/g;
-const BLANK = /\[[^\]]+\]/g;
-const MIN_BASIS_WORDS = 2;
-/** Enough for connecting words such as "the hardest part was", too few for a new claim. */
-const MAX_UNKNOWN_WORDS = { fact: 3, blank: 4 };
-
 /** Every piece of text in a resume profile. */
 function profileFacts(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (value && typeof value === "object")
     return Object.values(value).flatMap(profileFacts);
   return [];
-}
-
-/** Names of tools, companies and people: words with a capital that do not start the sentence. */
-function namesIn(sentence: string): string[] {
-  const words =
-    sentence.replace(BLANK, " ").match(/[\p{L}\p{N}][\p{L}\p{N}+#./-]*/gu) ?? [];
-  return words
-    .map((word) => word.replace(/[./-]+$/, ""))
-    .filter((word, index) => {
-      const pattern = index === 0 ? /^.+\p{Lu}/u : /\p{Lu}/u;
-      return pattern.test(word) && !/^I$/.test(word);
-    });
-}
-
-/** Counts longer words outside blanks that do not appear in the facts in any form. */
-function countUnknownWords(sentence: string, knownText: string): number {
-  const words = straighten(sentence.replace(BLANK, " "))
-    .toLowerCase()
-    .match(/\p{L}{4,}/gu);
-  // Comparing word starts accepts other forms, such as "rewrote" for "rewriting".
-  return new Set(words?.filter((word) => !knownText.includes(word.slice(0, 4)))).size;
 }
 
 /** The sentences of an answer that contain nothing wrong. */
@@ -159,46 +114,22 @@ function correctSentences(answer: string, errors: FactError[]): string[] {
 /**
  * Builds the sample answer from sentences that can be traced to the user's own facts or to
  * the correction of something they got wrong.
- * A sentence stays only if it has a blank to fill in or quotes a real fact, and never if it
- * names something the user did not mention or adds more than a few words of its own.
  */
-export function buildSampleAnswer(
+export const buildSampleAnswer = (
   sentences: SampleSentence[],
   turn: { question: string; answer: string },
   profile: ResumeProfile,
   errors: FactError[] = [],
-): string {
-  const facts = [
-    ...correctSentences(turn.answer, errors),
-    ...errors.map((error) => error.correct),
-    ...profileFacts(profile),
-  ];
-  const knownText = straighten(facts.join(" ")).toLowerCase();
-  const questionText = ` ${straighten(turn.question).toLowerCase()}`;
-  const knownNumbers = new Set(knownText.match(NUMBER));
-
-  const kept = sentences.filter(({ basis, sentence }) => {
-    const hasBlank = sentence.search(BLANK) !== -1;
-    const hasBasis = countWords(basis) >= MIN_BASIS_WORDS && isQuoted(basis, facts);
-    const namesAreKnown = namesIn(sentence).every((name) =>
-      (knownText + questionText).includes(name.toLowerCase()),
-    );
-    // A sentence to fill in may repeat the question. It still claims nothing by itself.
-    const addsLittle = hasBlank
-      ? countUnknownWords(sentence, knownText + questionText) <= MAX_UNKNOWN_WORDS.blank
-      : countUnknownWords(sentence, knownText) <= MAX_UNKNOWN_WORDS.fact;
-    return (
-      sentence.trim() !== "" && (hasBlank || hasBasis) && namesAreKnown && addsLittle
-    );
-  });
-  return kept
-    .map(({ sentence }) =>
-      sentence
-        .trim()
-        .replace(NUMBER, (number) => (knownNumbers.has(number) ? number : "[number]")),
-    )
-    .join(" ");
-}
+) =>
+  keepGrounded(
+    sentences,
+    [
+      ...correctSentences(turn.answer, errors),
+      ...errors.map((error) => error.correct),
+      ...profileFacts(profile),
+    ],
+    turn.question,
+  ).join(" ");
 
 const clampScore = (score: number) => Math.min(10, Math.max(0, Math.round(score)));
 

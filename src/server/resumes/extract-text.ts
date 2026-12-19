@@ -1,7 +1,9 @@
 import { unzipSync } from "fflate";
 import mammoth from "mammoth";
 import { extractText, getDocumentProxy } from "unpdf";
+import type { ResumeLayout } from "@/lib/ats";
 import type { ResumeFileType } from "@/lib/resume";
+import { readDocxLayout, readPdfLayout } from "./read-layout";
 
 const MAX_PAGES = 10;
 const MIN_CHARACTERS = 150;
@@ -16,6 +18,7 @@ export type ExtractedResume = {
   fileType: ResumeFileType;
   pageCount: number | null;
   text: string;
+  layout: ResumeLayout;
 };
 
 const startsWith = (bytes: Uint8Array, signature: number[]) =>
@@ -66,7 +69,7 @@ async function readPdf(bytes: Uint8Array) {
       );
     }
     const { text } = await extractText(pdf, { mergePages: true });
-    return { text, pageCount: pdf.numPages };
+    return { text, pageCount: pdf.numPages, layout: await readPdfLayout(pdf) };
   } finally {
     await pdf.cleanup();
   }
@@ -74,7 +77,7 @@ async function readPdf(bytes: Uint8Array) {
 
 async function readDocx(bytes: Uint8Array) {
   const { value } = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
-  return { text: value, pageCount: null };
+  return { text: value, pageCount: null, layout: readDocxLayout(bytes) };
 }
 
 function cleanText(text: string): string {
@@ -123,5 +126,5 @@ export async function extractResume(bytes: Uint8Array): Promise<ExtractedResume>
       "This document is too long for a resume. Shorten it to about six pages.",
     );
   }
-  return { fileType, pageCount: result.pageCount, text };
+  return { fileType, pageCount: result.pageCount, text, layout: result.layout };
 }

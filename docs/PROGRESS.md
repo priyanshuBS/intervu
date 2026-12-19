@@ -40,14 +40,22 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] Typing as a backup. Blocked or missing microphone explained
   - [x] Checked end to end with a simulated microphone and computer-made speech
   - [ ] Checked by a person with a real voice, and in Safari and Firefox
-- [ ] **Phase 5: ATS checker**
+- [x] **Phase 5: ATS checker**
+  - [x] Score calculated in code, with the weights from the spec and unit tests
+  - [x] Job requirements read once by AI and cached, so the score stays the same
+  - [x] General check without a job description, rescaled to 100
+  - [x] Failed checks with severity, evidence and a fix. Missing skills with a warning
+  - [x] Columns found in PDF and Word files. Tables, text boxes and contact details in headers found in Word files
+  - [x] Rewrite suggestions that cannot add facts
+  - [x] Checked end to end with invented resumes
+  - [ ] Checked with real resumes in many different designs
 - [ ] **Phase 6: conversation practice**
 - [ ] **Phase 7: dashboard and progress**
 - [ ] **Phase 8: pronunciation, email and deployment guide**
 
 ## Planned tables
 
-Each is added by a migration in the phase that first uses it. All belong to a user and are deleted with the account.
+Each is added by a migration in the phase that first uses it. All belong to a user and are deleted with the account, except `job_requirements`, which is shared and holds no user data.
 
 | Table                                        | Purpose                                                                |
 | -------------------------------------------- | ---------------------------------------------------------------------- |
@@ -55,8 +63,8 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 | `resumes`                                    | Extracted text and structured profile, not the original file (done)    |
 | `usage_events`                               | Model usage per user, for daily limits (done)                          |
 | `interviews`, `interview_turns`              | Setup, questions, original and edited answers, feedback, report (done) |
-| `job_requirements`                           | Cached job requirements, so ATS scores stay stable                     |
-| `ats_checks`                                 | Score, failed checks and suggestions                                   |
+| `job_requirements`                           | Cached job requirements, so ATS scores stay stable (done)              |
+| `ats_checks`                                 | Score, failed checks and suggestions (done)                            |
 | `conversations`, `conversation_messages`     | Chat, corrections and summary                                          |
 
 ## Decisions
@@ -85,6 +93,10 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **Feedback is verified in `check-feedback.ts`.** Quotes must appear in the answer. Whether a correction is grammar or punctuation is decided in code.
 - **Sample answers cannot invent.** They are written in a separate request, because the model broke the rule when it also had to score. Each sentence must quote a fact from the resume or answer or contain a [blank], and is removed if it adds unknown names or more than a few new words.
 - **Wrong statements are handled separately (`factErrors`).** Each needs an exact quote and the correct fact. They cannot count as strengths, and the sample answer uses the correction instead. Compared on 2026-12-20 with the same five technical questions: correct answers scored 77, confident wrong answers 36, with no false alarms on the correct ones.
+- **The ATS score uses no AI.** The model only lists the skills a job asks for. Code drops any skill that is not in the job description, then searches the resume for whole words and known spellings (`match-skills.ts`).
+- **Job requirements are cached by a hash of the text.** Spacing does not matter. Two people with the same job description get the same list.
+- **Layout is recorded at upload,** because the file is not kept. Resumes from before phase 5 have no layout, so those checks are left out and the result page says so.
+- **One guard for AI-written text** (`src/server/ai/grounding.ts`), used for sample answers and resume rewrites.
 - **Groq error `json_validate_failed` (status 400)** means the model broke the schema, so the request is repeated once.
 - **A 5-question interview uses about 8 chat requests,** so the free plan allows roughly 11 a day for the whole app.
 
@@ -107,4 +119,5 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 ## Known issues
 
 - `npm audit` reports 4 moderate findings from an old `esbuild` inside `drizzle-kit`. It affects only esbuild's own development server, which this project does not use. The suggested fix downgrades `drizzle-kit`, so it is not applied.
-- Text inside Word headers, footers and text boxes is not read. Many ATS tools skip it too, so phase 5 should warn about it.
+- Text inside Word headers, footers and text boxes is not read. The ATS check warns about it.
+- Tables and text boxes cannot be recognised in PDFs. Section headings and action verbs are recognised in English only.

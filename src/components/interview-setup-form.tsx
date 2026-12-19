@@ -4,15 +4,16 @@ import { LoaderCircleIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { startInterviewAction } from "@/app/(app)/interviews/actions";
+import {
+  fieldStyle,
+  JobDescriptionField,
+  ResumeField,
+  type ResumeOption,
+} from "@/components/form-fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  DIFFICULTIES,
-  INTERVIEW_TYPES,
-  MAX_JOB_DESCRIPTION,
-  QUESTION_COUNTS,
-} from "@/lib/interview";
+import { DIFFICULTIES, INTERVIEW_TYPES, QUESTION_COUNTS } from "@/lib/interview";
 
 type Choice = { value: string; label: string; hint?: string };
 
@@ -55,14 +56,7 @@ function Choices({
 const toChoices = (record: Record<string, { label: string; hint: string }>): Choice[] =>
   Object.entries(record).map(([value, { label, hint }]) => ({ value, label, hint }));
 
-const fieldStyle =
-  "rounded-xl border-2 border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-base";
-
-export function InterviewSetupForm({
-  resumes,
-}: {
-  resumes: { id: string; fileName: string; headline: string }[];
-}) {
+export function InterviewSetupForm({ resumes }: { resumes: ResumeOption[] }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,43 +103,14 @@ export function InterviewSetupForm({
             className={`${fieldStyle} h-13`}
           />
         </div>
-        <div>
-          <Label htmlFor="resumeId" className="mb-3 text-lg font-bold">
-            Resume
-          </Label>
-          <select id="resumeId" name="resumeId" className={`${fieldStyle} h-13 w-full`}>
-            {resumes.map((resume) => (
-              <option
-                key={resume.id}
-                value={resume.id}
-                className="bg-card text-foreground"
-              >
-                {resume.headline
-                  ? `${resume.fileName} (${resume.headline})`
-                  : resume.fileName}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ResumeField resumes={resumes} />
       </div>
 
-      <div>
-        <Label htmlFor="jobDescription" className="mb-1 text-lg font-bold">
-          Job description{" "}
-          <span className="font-normal text-muted-foreground">(optional)</span>
-        </Label>
-        <p id="job-hint" className="mb-3 text-muted-foreground">
-          Paste it to get questions about this exact job.
-        </p>
-        <textarea
-          id="jobDescription"
-          name="jobDescription"
-          rows={5}
-          maxLength={MAX_JOB_DESCRIPTION}
-          aria-describedby="job-hint"
-          className={`${fieldStyle} block w-full py-3`}
-        />
-      </div>
+      <JobDescriptionField
+        note="optional"
+        hint="Paste it to get questions about this exact job."
+        rows={5}
+      />
 
       <Choices
         legend="Type of interview"

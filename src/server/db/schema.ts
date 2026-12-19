@@ -20,6 +20,7 @@ import type {
   TurnFeedback,
 } from "@/lib/interview";
 import type { SpeechStats } from "@/lib/speech";
+import type { AtsResult, JobRequirements, ResumeLayout, Rewrite } from "@/lib/ats";
 import type { ResumeFileType, ResumeProfile } from "@/lib/resume";
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
@@ -115,6 +116,8 @@ export const resumes = pgTable(
     /** Known for PDFs only. */
     pageCount: integer("page_count"),
     text: text("text").notNull(),
+    /** Null for resumes uploaded before this was recorded. */
+    layout: jsonb("layout").$type<ResumeLayout>(),
     /** Null until the text has been summarised, for example when a usage limit was reached. */
     profile: jsonb("profile").$type<ResumeProfile>(),
     createdAt: createdAt(),
@@ -176,6 +179,37 @@ export const interviewTurns = pgTable(
       table.interviewId,
       table.position,
     ),
+  ],
+);
+
+/**
+ * What a job description asks for, read once and reused so that scores stay the same. Shared by
+ * all users: the key is a hash, and the job description itself is not stored here.
+ */
+export const jobRequirements = pgTable("job_requirements", {
+  hash: text("hash").primaryKey(),
+  requirements: jsonb("requirements").$type<JobRequirements>().notNull(),
+  createdAt: createdAt(),
+});
+
+export const atsChecks = pgTable(
+  "ats_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Null after the resume was deleted. The result stays until the user deletes it. */
+    resumeId: uuid("resume_id").references(() => resumes.id, { onDelete: "set null" }),
+    fileName: text("file_name").notNull(),
+    jobTitle: text("job_title"),
+    score: integer("score").notNull(),
+    result: jsonb("result").$type<AtsResult>().notNull(),
+    rewrites: jsonb("rewrites").$type<Rewrite[]>(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("ats_checks_user_id_created_at_idx").on(table.userId, table.createdAt),
   ],
 );
 

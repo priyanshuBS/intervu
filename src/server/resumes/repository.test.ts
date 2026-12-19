@@ -35,6 +35,7 @@ const file = {
   fileType: "pdf" as const,
   pageCount: 1,
   text: "private",
+  layout: { columns: false, tables: null, textBoxes: null, contactInHeader: null },
 };
 
 it("never lets one user see, change or delete another user's resume", async () => {

@@ -6,6 +6,7 @@ import { requireUser } from "@/server/auth/current-user";
 
 const NAV = [
   { href: "/interviews", label: "Interviews" },
+  { href: "/ats", label: "ATS check" },
   { href: "/resumes", label: "Resumes" },
 ];
 
