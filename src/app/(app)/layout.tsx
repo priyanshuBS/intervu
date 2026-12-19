@@ -1,3 +1,4 @@
+import { UserRoundIcon } from "lucide-react";
 import Link from "next/link";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -9,6 +10,7 @@ const NAV = [
   { href: "/conversations", label: "Conversation" },
   { href: "/ats", label: "ATS check" },
   { href: "/resumes", label: "Resumes" },
+  { href: "/progress", label: "Progress" },
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -37,6 +39,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle className="hover:bg-white/15 hover:text-white dark:hover:bg-white/15" />
+            <Link
+              href="/account"
+              aria-label="Your account"
+              title="Your account"
+              className="grid size-9 place-items-center rounded-lg hover:bg-white/15"
+            >
+              <UserRoundIcon className="size-4.5" aria-hidden />
+            </Link>
             <SignOutButton />
           </div>
         </div>

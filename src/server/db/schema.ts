@@ -172,6 +172,7 @@ export const interviewTurns = pgTable(
     transcript: text("transcript"),
     speech: jsonb("speech").$type<SpeechStats>(),
     answerMode: text("answer_mode").$type<AnswerMode>(),
+    answeredAt: timestamptz("answered_at"),
     feedback: jsonb("feedback").$type<TurnFeedback>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -249,6 +250,7 @@ export const conversationTurns = pgTable(
     message: text("message").notNull(),
     reply: text("reply"),
     replyMode: text("reply_mode").$type<AnswerMode>(),
+    answeredAt: timestamptz("answered_at"),
     /** What was heard, kept as it was even if the user edits the reply. */
     transcript: text("transcript"),
     speech: jsonb("speech").$type<SpeechStats>(),

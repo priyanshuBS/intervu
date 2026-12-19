@@ -3,6 +3,7 @@ import type { ConversationSummary, Topic } from "@/lib/conversation";
 import type { Correction } from "@/lib/interview";
 import type { SpeechStats } from "@/lib/speech";
 import type { Ai } from "@/server/ai/create-ai";
+import { MISTAKE_TYPE_RULE, mistakeType } from "@/server/interviews/prompts";
 
 /** First messages are fixed, so a conversation starts at once and uses no AI request. */
 const OPENINGS: Record<Exclude<Topic, "custom">, string[]> = {
@@ -65,7 +66,7 @@ export function recentHistory(exchanges: Exchange[]): Exchange[] {
 }
 
 export type CoachReply = {
-  corrections: Pick<Correction, "original" | "corrected" | "reason">[];
+  corrections: Pick<Correction, "original" | "corrected" | "reason" | "type">[];
   reply: string;
 };
 
@@ -89,6 +90,7 @@ export function writeReply(
           original: z.string(),
           corrected: z.string(),
           reason: z.string(),
+          type: mistakeType,
         }),
       ),
       reply: z.string().refine((text) => text.trim() !== ""),
@@ -107,7 +109,7 @@ corrections: the one mistake in last.reply that is most useful to fix, or [].
 - Most replies have no mistake, so [] is the normal result. A wrong correction teaches bad English, which is worse than a missed mistake.
 - Only clear mistakes that no educated native speaker would make: wrong tense with a time word, wrong verb form, agreement, a wrong or missing article or preposition, a word that does not exist. Never change the meaning, the tense of a true story, style, word choice, short or unfinished sentences, punctuation, capital letters, filler words or names.
 - When last.spoken is true, the text is a transcript, so ignore words that were probably misheard.
-- original: the shortest exact phrase from last.reply that shows the mistake, 2 to 8 words. corrected: the same phrase with only the mistake fixed. reason: one short, simple sentence about the rule.`,
+- original: the shortest exact phrase from last.reply that shows the mistake, 2 to 8 words. corrected: the same phrase with only the mistake fixed. reason: one short, simple sentence about the rule. ${MISTAKE_TYPE_RULE}`,
     input: {
       customTopic: context.customTopic,
       history: context.history,

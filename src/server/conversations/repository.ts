@@ -76,7 +76,10 @@ export async function saveReply(
   replyMode: AnswerMode,
 ) {
   await hideQueryValues(
-    db.update(conversationTurns).set({ reply, replyMode }).where(unanswered(turnId)),
+    db
+      .update(conversationTurns)
+      .set({ reply, replyMode, answeredAt: new Date() })
+      .where(unanswered(turnId)),
   );
 }
 

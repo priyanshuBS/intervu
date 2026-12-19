@@ -84,7 +84,7 @@ export async function saveAnswer(
   await hideQueryValues(
     db
       .update(interviewTurns)
-      .set({ answer, answerMode })
+      .set({ answer, answerMode, answeredAt: new Date() })
       .where(and(eq(interviewTurns.id, turnId), isNull(interviewTurns.answer))),
   );
 }

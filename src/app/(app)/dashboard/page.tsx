@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
 import { LinkButton } from "@/components/link-button";
 import { listAtsChecks } from "@/server/ats/service";
+import { StreakLine } from "@/components/practice-streak";
 import { topicTitle } from "@/lib/conversation";
 import { requireUser } from "@/server/auth/current-user";
 import { listConversations } from "@/server/conversations/repository";
 import { getDb } from "@/server/db";
 import { listInterviews } from "@/server/interviews/repository";
+import { listPracticeTimes } from "@/server/progress/service";
 import { countResumes } from "@/server/resumes/repository";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const [resumeCount, [latest], [latestCheck], [latestTalk]] = await Promise.all([
+  const [resumeCount, [latest], [latestCheck], [latestTalk], times] = await Promise.all([
     countResumes(getDb(), user.id),
     listInterviews(getDb(), user.id, 1),
     listAtsChecks(getDb(), user.id, 1),
     listConversations(getDb(), user.id, 1),
+    listPracticeTimes(getDb(), user.id),
   ]);
   // People who sign in by email have no name.
   const firstName = user.name.trim().split(/\s+/)[0];
@@ -27,7 +30,16 @@ export default async function DashboardPage() {
         <h1 className="display text-[clamp(2.75rem,8vw,6.5rem)] break-words">
           {firstName ? `Hello, ${firstName}.` : "Hello."}
         </h1>
-        <p className="mt-6 text-lg break-all">Signed in as {user.email}</p>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+          <StreakLine times={times} />
+          <LinkButton
+            href="/progress"
+            size="xl"
+            className="bg-white text-ink hover:bg-sun"
+          >
+            See your progress
+          </LinkButton>
+        </div>
       </section>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <section className="rounded-3xl bg-sun p-7 text-ink sm:p-12">

@@ -64,6 +64,7 @@ function fakeAi() {
                 original: "I have met",
                 corrected: "I met",
                 reason: "Yesterday is finished.",
+                type: "tense",
               },
             ],
             reply: "Nice! What is your manager like? Are they kind?",
@@ -107,7 +108,7 @@ describe("conversation", () => {
     expect(turns[0]).toMatchObject({
       reply: REPLY,
       replyMode: "text",
-      correction: { original: "I have met", corrected: "I met" },
+      correction: { original: "I have met", corrected: "I met", type: "tense" },
     });
     expect(turns[1].message).toBe("Nice! What is your manager like?");
   });

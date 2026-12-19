@@ -23,7 +23,7 @@ export type Difficulty = keyof typeof DIFFICULTIES;
 export type InterviewStatus = "active" | "finished" | "reported";
 export type AnswerMode = "text" | "voice";
 
-const keys = <K extends string>(record: Record<K, unknown>) =>
+export const keys = <K extends string>(record: Record<K, unknown>) =>
   Object.keys(record) as [K, ...K[]];
 
 export const interviewSetupSchema = z.object({
@@ -72,11 +72,27 @@ export const SKILL_KEYS = keys(SKILLS);
 /** `quote` is the user's own words, or empty when the point is about something left out. */
 export type EvidencePoint = { point: string; quote: string };
 
+export const MISTAKE_TYPES = {
+  tense: "Verb tense",
+  verb_form: "Verb form",
+  agreement: "Subject and verb agreement",
+  article: "A, an, the",
+  preposition: "Prepositions",
+  plural: "Singular and plural",
+  word_order: "Word order",
+  wrong_word: "Wrong word",
+  other: "Other",
+} as const;
+
+export type MistakeType = keyof typeof MISTAKE_TYPES;
+
 export type Correction = {
   original: string;
   corrected: string;
   reason: string;
   kind: "grammar" | "punctuation";
+  /** Missing in corrections from before this was recorded. */
+  type?: MistakeType;
 };
 
 /** Something the user said that is not true, with the correct fact. */

@@ -1,5 +1,12 @@
 import { z } from "zod";
-import type { Difficulty, InterviewType, FactError, TurnFeedback } from "@/lib/interview";
+import {
+  type Difficulty,
+  type InterviewType,
+  type FactError,
+  type TurnFeedback,
+  keys,
+  MISTAKE_TYPES,
+} from "@/lib/interview";
 import type { ResumeProfile } from "@/lib/resume";
 import type { Ai } from "@/server/ai/create-ai";
 
@@ -92,6 +99,11 @@ export type Evaluation = Omit<TurnFeedback, "sampleAnswer" | "factErrors"> & {
   factErrors: FactError[];
 };
 
+/** Shared with conversations, so that repeated mistakes can be counted together. */
+export const mistakeType = z.enum(keys(MISTAKE_TYPES));
+export const MISTAKE_TYPE_RULE =
+  'type is the kind of mistake: agreement for "she don\'t", tense for a wrong time, verb_form for "can to go" or "I am agree", other if nothing fits.';
+
 const evaluationSchema = z.object({
   number: z.number(),
   scores: z.object({
@@ -111,6 +123,7 @@ const evaluationSchema = z.object({
       corrected: z.string(),
       reason: z.string(),
       kind: z.enum(["grammar", "punctuation"]),
+      type: mistakeType,
     }),
   ),
 });
@@ -139,7 +152,7 @@ Scores are whole numbers from 0 to 10: 0-2 no real answer, 3-4 vague or weak, 5-
 - good: up to 2 points. Use [] if nothing was good. Never praise a wrong statement.
 - missing: up to 3 points about what was weak or left out, most important first. Do not repeat factErrors. Before you list a point, check that the answer does not already say it. Use [] for a complete answer instead of listing rare details.
 - quote: copy the shortest exact phrase from the answer that proves the point, at most 15 words, without adding quotation marks. Use a different phrase for each point. Use "" only when the point is about something that was not said.
-- corrections: up to 4 real grammar or punctuation mistakes. original is the exact wrong words from the answer, and reason is one short sentence. Use [] if there are none. Each mistake appears once. Do not list style preferences or optional commas.
+- corrections: up to 4 real grammar or punctuation mistakes. original is the exact wrong words from the answer, and reason is one short sentence. ${MISTAKE_TYPE_RULE} Use [] if there are none. Each mistake appears once. Do not list style preferences or optional commas.
 - When spoken is true, the text is a transcript. Ignore punctuation, capital letters, filler words and words that were probably misheard.
 - Each point is one plain sentence.`,
     input: { role: context.role, resume: context.profile, answers: context.answers },

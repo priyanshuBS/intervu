@@ -57,7 +57,13 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] Interviews and conversations share the same voice code
   - [x] Checked end to end with text and a simulated microphone
   - [ ] Checked by a person with a real voice
-- [ ] **Phase 7: dashboard and progress**
+- [x] **Phase 7: dashboard and progress**
+  - [x] Charts for interview scores over time, each skill and ATS scores, with tooltips and a table
+  - [x] Mistakes that come back, grouped across interviews and conversations
+  - [x] Practice streak in the user's own time zone
+  - [x] One history of all interviews, conversations and ATS checks
+  - [x] Account page: delete the account and all data after typing DELETE
+  - [x] Checked end to end in a browser with temporary accounts
 - [ ] **Phase 8: pronunciation, email and deployment guide**
 
 ## Planned tables
@@ -107,6 +113,10 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **One AI request per conversation reply.** It returns the answer and the correction together, because the free plan allows about 100 chat requests a day. First messages are fixed texts.
 - **A wrong correction is worse than a missed one.** The prompt says so, and code drops corrections that are not in the user's words, only change punctuation, or finish a cut-off sentence. On 2026-12-20 the smaller `gpt-oss-20b` left 7 of 7 correct sentences alone and fixed 4 of 4 wrong ones.
 - **Spoken conversation replies are sent at once,** without a check like in interviews, so that talking feels natural.
+- **Charts need no library.** Positions are percentages in plain HTML and SVG (`score-chart.tsx`), so they render on the server and fit every width.
+- **Each correction has a type** (`MISTAKE_TYPES`), chosen by the AI in the same request. Only types seen at least twice are shown. Corrections from before phase 7 have no type and are not grouped.
+- **The streak uses `answered_at`.** Opening a session does not count as practice. Deleting a session also removes its practice days.
+- **Deleting an account is one delete.** Foreign keys remove the rest, and a test checks every table that has a user id.
 - **Groq error `json_validate_failed` (status 400)** means the model broke the schema, so the request is repeated once.
 - **A 5-question interview uses about 8 chat requests,** so the free plan allows roughly 11 a day for the whole app.
 
