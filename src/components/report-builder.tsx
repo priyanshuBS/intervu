@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 
-const MAX_AUTOMATIC_RETRIES = 4;
+/** In a row, without any progress. */
+const MAX_AUTOMATIC_RETRIES = 5;
 /** Longer waits are daily limits: show the message instead of waiting. */
 const LONGEST_WAIT_MS = 90_000;
 
@@ -56,6 +57,7 @@ export function ReportBuilder({
         const result = await requestStep(id, signal);
         if (signal.aborted) return;
         if ("done" in result) {
+          retries = 0;
           setProgress(result.evaluated);
           if (result.done) return router.refresh();
           continue;

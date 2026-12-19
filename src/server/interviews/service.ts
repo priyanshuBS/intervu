@@ -10,6 +10,7 @@ import {
   calculateScores,
   checkEvaluation,
   checkEvidence,
+  withoutErrors,
 } from "./check-feedback";
 import {
   evaluateAnswers,
@@ -255,11 +256,20 @@ export async function runReportStep(
   const withoutSample = answered.filter((turn) => turn.feedback?.sampleAnswer === null);
   if (withoutSample.length > 0) {
     const batch = nextBatch(withoutSample, SAMPLE_BATCH);
-    const results = await writeSampleAnswers(ai, { ...context, answers: toInput(batch) });
+    const answers = toInput(batch).map((input, index) => ({
+      ...input,
+      factErrors: batch[index].feedback?.factErrors ?? [],
+    }));
+    const results = await writeSampleAnswers(ai, { ...context, answers });
     for (const turn of batch) {
       const sentences = results.get(turn.position);
       if (!sentences || !turn.feedback) continue;
-      const sampleAnswer = buildSampleAnswer(sentences, turn, interview.profile);
+      const sampleAnswer = buildSampleAnswer(
+        sentences,
+        turn,
+        interview.profile,
+        turn.feedback.factErrors,
+      );
       await saveFeedback(db, turn.id, { ...turn.feedback, sampleAnswer });
     }
     return { done: false, evaluated: total, total };
@@ -269,12 +279,18 @@ export async function runReportStep(
   const summary = await summariseInterview(ai, {
     userId,
     role: interview.role,
-    answers: feedback.map(({ scores, good, missing }) => ({ scores, good, missing })),
+    answers: feedback.map(({ scores, factErrors, good, missing }) => ({
+      scores,
+      factErrors,
+      good,
+      missing,
+    })),
   });
+  const errors = feedback.flatMap((item) => item.factErrors ?? []);
   const sources = answered.map((turn) => turn.answer);
   await saveReport(db, interview.id, {
     ...calculateScores(feedback),
-    strengths: checkEvidence(summary.strengths, sources, 3),
+    strengths: checkEvidence(withoutErrors(summary.strengths, errors), sources, 3),
     weaknesses: checkEvidence(summary.weaknesses, sources, 4),
     improvements: summary.improvements.slice(0, 3),
   });

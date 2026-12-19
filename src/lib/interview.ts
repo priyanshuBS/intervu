@@ -79,11 +79,16 @@ export type Correction = {
   kind: "grammar" | "punctuation";
 };
 
+/** Something the user said that is not true, with the correct fact. */
+export type FactError = { quote: string; correct: string };
+
 export type TurnFeedback = {
   /** 0 to 10 for each skill. */
   scores: Record<Skill, number>;
   good: EvidencePoint[];
   missing: EvidencePoint[];
+  /** Missing in reports from before this was checked. */
+  factErrors?: FactError[];
   corrections: Correction[];
   /** Null until it is written. Empty when there were too few facts to avoid inventing. */
   sampleAnswer: string | null;

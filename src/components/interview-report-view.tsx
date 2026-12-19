@@ -203,6 +203,19 @@ export function AnswerReviews({ answers }: { answers: AnswerReview[] }) {
                   ))}
                 </ul>
               </div>
+              {feedback.factErrors && feedback.factErrors.length > 0 && (
+                <div className="rounded-3xl bg-tomato p-6 text-ink sm:p-8">
+                  <h3 className="mb-4 text-lg font-bold">What was not correct</h3>
+                  <ul className="space-y-5">
+                    {feedback.factErrors.map(({ quote, correct }, index) => (
+                      <li key={index} className="max-w-prose break-words">
+                        <p>You said: “{quote}”</p>
+                        <p className="mt-1 text-lg font-semibold">{correct}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div className="grid gap-10 lg:grid-cols-2">
                 <div>
                   <h3 className="mb-3 text-lg font-bold">What was good</h3>

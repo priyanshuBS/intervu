@@ -18,6 +18,7 @@ const scores = (value: number) => ({
 });
 const feedback = (changes: Partial<Evaluation> = {}): Evaluation => ({
   scores: scores(7),
+  factErrors: [],
   good: [],
   missing: [],
   corrections: [],
@@ -125,6 +126,48 @@ describe("checkEvaluation", () => {
       ...scores(3),
       grammar: 10,
     });
+  });
+});
+
+describe("wrong statements", () => {
+  const wrong = {
+    question: "What does an index cost?",
+    answer: "I use PostgreSQL. An index costs nothing, so I add it everywhere.",
+    answerMode: "voice" as const,
+  };
+  const error = {
+    quote: "An index costs nothing",
+    correct: "An index needs disk space and makes writes slower.",
+  };
+
+  it("keeps errors that were really said and removes praise for them", () => {
+    const result = checkEvaluation(
+      feedback({
+        factErrors: [error, { quote: "never said this", correct: "Something." }],
+        good: [
+          { point: "Clear", quote: "An index costs nothing, so I add it everywhere" },
+          { point: "Names the database", quote: "I use PostgreSQL" },
+        ],
+      }),
+      wrong,
+    );
+    expect(result.factErrors).toEqual([error]);
+    expect(result.good.map(({ point }) => point)).toEqual(["Names the database"]);
+  });
+
+  it("uses the correction and never the error in the sample answer", () => {
+    const sentences = [
+      { basis: "I use PostgreSQL", sentence: "I use PostgreSQL." },
+      { basis: "An index costs nothing", sentence: "An index costs nothing." },
+      { basis: "so I add it everywhere", sentence: "I add it everywhere." },
+      {
+        basis: error.correct,
+        sentence: "An index needs disk space and slows down writes.",
+      },
+    ];
+    expect(buildSampleAnswer(sentences, wrong, profile, [error])).toBe(
+      "I use PostgreSQL. An index needs disk space and slows down writes.",
+    );
   });
 });
 

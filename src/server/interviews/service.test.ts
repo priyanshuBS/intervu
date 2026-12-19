@@ -70,6 +70,7 @@ function fakeAi(fail: { purpose?: string } = {}) {
           evaluations: input.answers?.map(({ number }) => ({
             number,
             scores: skills,
+            factErrors: [],
             good: [{ point: "Specific", quote: "added an index" }],
             missing: [],
             corrections: [],

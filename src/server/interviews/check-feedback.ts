@@ -3,6 +3,7 @@ import {
   type Correction,
   countWords,
   type EvidencePoint,
+  type FactError,
   type InterviewReport,
   type Skill,
   SKILL_KEYS,
@@ -46,6 +47,21 @@ export function isQuoted(quote: string, sources: string[]): boolean {
     sources.some((source) => straighten(source).toLowerCase().includes(wanted))
   );
 }
+
+const MIN_OVERLAP_WORDS = 3;
+
+/** True when a quote contains a wrong statement or is a real part of one. */
+function repeatsError(quote: string, errors: FactError[]): boolean {
+  return errors.some(
+    (error) =>
+      isQuoted(error.quote, [quote]) ||
+      (countWords(quote) >= MIN_OVERLAP_WORDS && isQuoted(quote, [error.quote])),
+  );
+}
+
+/** Removes praise for statements that are wrong. */
+export const withoutErrors = (points: EvidencePoint[], errors: FactError[]) =>
+  points.filter(({ quote }) => !repeatsError(quote, errors));
 
 /** Keeps the point but removes a quote the user never said. */
 export function checkEvidence(
@@ -134,8 +150,15 @@ function countUnknownWords(sentence: string, knownText: string): number {
   return new Set(words?.filter((word) => !knownText.includes(word.slice(0, 4)))).size;
 }
 
+/** The sentences of an answer that contain nothing wrong. */
+function correctSentences(answer: string, errors: FactError[]): string[] {
+  const sentences = answer.match(/[^.!?]+(?:[.!?]+(?!\s)[^.!?]+)*[.!?]*/g) ?? [];
+  return sentences.filter((sentence) => !repeatsError(sentence, errors));
+}
+
 /**
- * Builds the sample answer from sentences that can be traced to the user's own facts.
+ * Builds the sample answer from sentences that can be traced to the user's own facts or to
+ * the correction of something they got wrong.
  * A sentence stays only if it has a blank to fill in or quotes a real fact, and never if it
  * names something the user did not mention or adds more than a few words of its own.
  */
@@ -143,8 +166,13 @@ export function buildSampleAnswer(
   sentences: SampleSentence[],
   turn: { question: string; answer: string },
   profile: ResumeProfile,
+  errors: FactError[] = [],
 ): string {
-  const facts = [turn.answer, ...profileFacts(profile)];
+  const facts = [
+    ...correctSentences(turn.answer, errors),
+    ...errors.map((error) => error.correct),
+    ...profileFacts(profile),
+  ];
   const knownText = straighten(facts.join(" ")).toLowerCase();
   const questionText = ` ${straighten(turn.question).toLowerCase()}`;
   const knownNumbers = new Set(knownText.match(NUMBER));
@@ -153,7 +181,7 @@ export function buildSampleAnswer(
     const hasBlank = sentence.search(BLANK) !== -1;
     const hasBasis = countWords(basis) >= MIN_BASIS_WORDS && isQuoted(basis, facts);
     const namesAreKnown = namesIn(sentence).every((name) =>
-      knownText.includes(name.toLowerCase()),
+      (knownText + questionText).includes(name.toLowerCase()),
     );
     // A sentence to fill in may repeat the question. It still claims nothing by itself.
     const addsLittle = hasBlank
@@ -198,9 +226,14 @@ export function checkEvaluation(
     scores.grammar = Math.max(scores.grammar, MIN_GRAMMAR_WITHOUT_MISTAKES);
   }
 
+  const factErrors = evaluation.factErrors
+    .filter(({ quote, correct }) => isQuoted(quote, [turn.answer]) && correct.trim())
+    .slice(0, 5);
+
   return {
     scores,
-    good: checkEvidence(evaluation.good, [turn.answer], 3),
+    factErrors,
+    good: checkEvidence(withoutErrors(evaluation.good, factErrors), [turn.answer], 3),
     missing: checkEvidence(evaluation.missing, [turn.answer], 4),
     corrections,
   };

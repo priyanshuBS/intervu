@@ -84,6 +84,7 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **The model never decides a final number.** It scores each answer from 0 to 10 per skill. Code limits the scores, caps answers under 10 words at 3 and calculates the totals with fixed weights.
 - **Feedback is verified in `check-feedback.ts`.** Quotes must appear in the answer. Whether a correction is grammar or punctuation is decided in code.
 - **Sample answers cannot invent.** They are written in a separate request, because the model broke the rule when it also had to score. Each sentence must quote a fact from the resume or answer or contain a [blank], and is removed if it adds unknown names or more than a few new words.
+- **Wrong statements are handled separately (`factErrors`).** Each needs an exact quote and the correct fact. They cannot count as strengths, and the sample answer uses the correction instead. Compared on 2026-12-20 with the same five technical questions: correct answers scored 77, confident wrong answers 36, with no false alarms on the correct ones.
 - **Groq error `json_validate_failed` (status 400)** means the model broke the schema, so the request is repeated once.
 - **A 5-question interview uses about 8 chat requests,** so the free plan allows roughly 11 a day for the whole app.
 
