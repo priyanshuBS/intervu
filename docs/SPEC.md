@@ -28,7 +28,7 @@ Check the current official docs for each library. Do not rely on memory for APIs
    - user.email = my GitHub noreply email. Get my ID from `gh api user`, then use <ID>+priyanshuBS@users.noreply.github.com
 
    If gh is not installed or not logged in to priyanshuBS, stop and tell me the steps.
-5. Create a PRIVATE GitHub repo named "intervu" and push to main. If the name already exists on my account, ask me. Do not overwrite it.
+5. Use the existing PUBLIC GitHub repo priyanshuBS/intervu and push to main. If the name already exists on my account, ask me. Do not overwrite it.
 6. Commit and push after every completed feature, not only at the end of a phase. Use small conventional commits, for example "feat: add resume upload".
 7. Before every push, run lint, type check, tests and build. Push only if they all pass.
 8. After the first commit, check with `git log --format=full` that only my name appears.
