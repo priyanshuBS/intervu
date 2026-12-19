@@ -14,7 +14,7 @@ export default function ErrorPage({
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-start justify-center px-5 py-16">
-      <h1 className="text-2xl font-bold">This page could not load</h1>
+      <h1 className="display text-4xl">This page could not load</h1>
       <p className="mt-2 text-muted-foreground">
         The server or database did not respond as expected. Your saved work is not
         affected.

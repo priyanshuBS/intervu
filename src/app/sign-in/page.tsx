@@ -2,42 +2,60 @@ import { CircleAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { EmailSignInForm } from "@/components/email-sign-in-form";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Wordmark } from "@/components/wordmark";
 import { signInErrorMessage } from "@/lib/sign-in-errors";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { getEnv } from "@/server/env";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-const interviewQuestions = [
-  "Tell me about yourself.",
-  "Why are you leaving your job?",
-  "What is your biggest weakness?",
-  "Where do you see yourself in five years?",
-  "Why should we hire you?",
+const bubbles = [
+  { text: "Walk me through your resume.", style: "bg-white -rotate-2 rounded-bl-none" },
+  { text: "Um, sure, so basically…", style: "bg-sun rotate-1 self-end rounded-br-none" },
+  { text: "Take your time.", style: "bg-pink -rotate-1 rounded-bl-none" },
 ];
 
-const textLink = "underline underline-offset-4 hover:text-foreground";
+const textLink = "font-semibold text-foreground underline underline-offset-4";
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   if (await getCurrentUser()) redirect("/dashboard");
   const errorMessage = signInErrorMessage((await searchParams).error);
+  const { RESEND_API_KEY, EMAIL_FROM } = getEnv();
+  const emailEnabled = Boolean(RESEND_API_KEY && EMAIL_FROM);
 
   return (
-    <div className="grid flex-1 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid flex-1 lg:grid-cols-[1.15fr_1fr]">
+      <aside className="hidden flex-col justify-between bg-blue p-12 text-white lg:flex">
+        <Link href="/" aria-label="Intervu home" className="w-fit">
+          <Wordmark />
+        </Link>
+        <p className="display text-[clamp(4rem,8vw,8rem)]">Take a seat.</p>
+        <div
+          aria-hidden
+          className="flex flex-col items-start gap-4 text-2xl font-bold text-ink"
+        >
+          {bubbles.map(({ text, style }) => (
+            <p key={text} className={`rounded-3xl px-7 py-4 ${style}`}>
+              {text}
+            </p>
+          ))}
+        </div>
+      </aside>
       <div className="flex flex-col px-5 py-5 sm:px-10">
-        <header className="flex items-center justify-between">
-          <Link href="/" aria-label="Intervu home">
+        <header className="flex items-center justify-between lg:justify-end">
+          <Link href="/" aria-label="Intervu home" className="lg:hidden">
             <Wordmark />
           </Link>
           <ThemeToggle />
         </header>
-        <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-16">
-          <h1 className="text-3xl font-bold">Sign in to Intervu</h1>
-          <p className="mt-3 text-muted-foreground">
-            New here? Your account is created the first time you sign in.
+        <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
+          <h1 className="display text-5xl">Sign in</h1>
+          <p className="mt-4 text-lg text-muted-foreground">
+            New here? This creates your account too.
           </p>
           {errorMessage && (
             <Alert variant="destructive" className="mt-6 py-3">
@@ -48,9 +66,18 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
           <div className="mt-8">
             <GoogleSignInButton />
           </div>
-          <p className="mt-6 text-sm text-muted-foreground">
-            We receive only your name, email address and profile picture from Google. By
-            continuing, you agree to the{" "}
+          {emailEnabled && (
+            <>
+              <div className="my-7 flex items-center gap-4 text-muted-foreground">
+                <span aria-hidden className="h-px flex-1 bg-border" />
+                or
+                <span aria-hidden className="h-px flex-1 bg-border" />
+              </div>
+              <EmailSignInForm />
+            </>
+          )}
+          <p className="mt-8 text-sm text-muted-foreground">
+            By continuing, you agree to the{" "}
             <Link href="/terms" className={textLink}>
               terms
             </Link>{" "}
@@ -62,24 +89,6 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
           </p>
         </main>
       </div>
-      <aside className="hidden flex-col justify-center bg-ink px-14 text-ink-foreground lg:flex">
-        <ul className="space-y-5 font-heading text-3xl font-semibold tracking-tight">
-          {interviewQuestions.map((question, index) => (
-            <li key={question} className={index === 2 ? "" : "text-ink-muted/70"}>
-              {index === 2 ? (
-                <span className="rounded-md bg-marker box-decoration-clone px-2 py-0.5 text-marker-foreground">
-                  {question}
-                </span>
-              ) : (
-                question
-              )}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-10 max-w-sm text-ink-muted">
-          You know these are coming. Answer them here before you answer them there.
-        </p>
-      </aside>
     </div>
   );
 }

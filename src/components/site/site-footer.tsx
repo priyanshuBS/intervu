@@ -3,27 +3,31 @@ import { Wordmark } from "@/components/wordmark";
 
 const links = [
   { href: "/#practice", label: "Practice" },
-  { href: "/#questions", label: "Questions" },
+  { href: "/#questions", label: "FAQ" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  { href: "/sign-in", label: "Sign in" },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="border-t">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <Wordmark />
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+    <footer className="bg-ink text-white">
+      <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8">
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap gap-x-8 gap-y-3 text-lg font-semibold"
+        >
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="decoration-sun decoration-[3px] underline-offset-8 hover:underline"
             >
               {link.label}
             </Link>
           ))}
         </nav>
+        <Wordmark className="mt-16 text-[clamp(4rem,19vw,15.5rem)]" />
       </div>
     </footer>
   );

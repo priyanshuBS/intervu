@@ -7,7 +7,7 @@ type LegalPageProps = {
 export function LegalPage({ title, updated, sections }: LegalPageProps) {
   return (
     <article className="mx-auto w-full max-w-3xl px-5 py-16 sm:px-8 sm:py-20">
-      <h1 className="text-4xl font-bold">{title}</h1>
+      <h1 className="display text-5xl sm:text-6xl">{title}</h1>
       <p className="mt-3 text-muted-foreground">Last updated {updated}</p>
       {sections.map((section) => (
         <section key={section.title} className="mt-10">

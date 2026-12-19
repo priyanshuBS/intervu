@@ -13,7 +13,7 @@ const sections = [
   {
     title: "Your account",
     paragraphs: [
-      "You sign in with your own Google account and are responsible for what happens under it.",
+      "You sign in with your own Google account or email address and are responsible for what happens under it.",
     ],
   },
   {

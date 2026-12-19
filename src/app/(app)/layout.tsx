@@ -9,18 +9,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <>
-      <header className="border-b bg-card">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
+      <header className="bg-ink text-white">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
           <Link href="/dashboard" aria-label="Intervu dashboard">
             <Wordmark />
           </Link>
           <div className="flex items-center gap-2">
-            <ThemeToggle />
+            <ThemeToggle className="hover:bg-white/15 hover:text-white dark:hover:bg-white/15" />
             <SignOutButton />
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8">
         {children}
       </main>
     </>

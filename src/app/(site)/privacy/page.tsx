@@ -7,7 +7,7 @@ const sections = [
   {
     title: "What we collect",
     paragraphs: [
-      "From Google, when you sign in: your name, email address and profile picture. We never see your Google password and do not store Google access tokens.",
+      "When you sign in: your email address and, if you use Google, your name and profile picture. We never see your Google password and do not store Google access tokens.",
       "From you: the text of resumes and job descriptions you add, your interview answers and conversations, and the scores and feedback created from them.",
       "From your browser: the IP address and browser type of each sign-in, and how often you use the practice features, so we can secure accounts and apply daily limits.",
     ],
@@ -27,8 +27,8 @@ const sections = [
   {
     title: "Services that process it",
     paragraphs: [
-      "Google handles sign-in. Neon hosts the database and Vercel hosts the website. Groq receives resume text, job descriptions, answers and recordings in order to transcribe them and write questions and feedback.",
-      "If you use pronunciation practice, Microsoft Azure processes that recording. If you ask for a report by email, Resend delivers it.",
+      "Google handles sign-in if you choose it, and Resend delivers the codes and reports we email you. Neon hosts the database and Vercel hosts the website. Groq receives resume text, job descriptions, answers and recordings in order to transcribe them and write questions and feedback.",
+      "If you use pronunciation practice, Microsoft Azure processes that recording.",
     ],
   },
   {

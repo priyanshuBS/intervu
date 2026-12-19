@@ -1,56 +1,43 @@
 import Link from "next/link";
-import { AnswerDemo } from "@/components/site/answer-demo";
 import { LinkButton } from "@/components/link-button";
+import { LiveTake } from "@/components/site/live-take";
+import { QuestionDealer } from "@/components/site/question-dealer";
 
-const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const container = "mx-auto w-full max-w-7xl px-5 sm:px-8";
+const sectionTitle = "display text-[clamp(2.25rem,5vw,4.25rem)]";
 
 // Must match the weights used by the resume checker.
 const resumeWeights = [
-  { label: "Keywords and skills", points: 35 },
-  { label: "Parsing and formatting", points: 20 },
-  { label: "Achievements and action verbs", points: 20 },
-  { label: "Contact details and sections", points: 15 },
-  { label: "Length, dates and consistency", points: 10 },
+  { label: "Keywords and skills", points: 35, tone: "bg-ink text-white" },
+  { label: "Parsing and formatting", points: 20, tone: "bg-blue text-white" },
+  { label: "Achievements and verbs", points: 20, tone: "bg-tomato" },
+  { label: "Contact and sections", points: 15, tone: "bg-pink" },
+  { label: "Length and dates", points: 10, tone: "bg-white" },
 ];
 
-const reportSections = [
-  {
-    title: "Judged against your words",
-    text: "Relevance, depth, structure, clarity, grammar and communication each get a score. Every criticism quotes the sentence it is about.",
-  },
-  {
-    title: "Counted, not guessed",
-    text: "Speaking pace and filler words are measured from your recording. The resume score follows fixed rules, so the same resume always gets the same score.",
-  },
-  {
-    title: "Fixes you can use",
-    text: "You get the three changes that matter most, grammar corrections with the reason, and a better answer built only from your real experience.",
-  },
+const exampleScores = [
+  { skill: "Relevance", score: 7 },
+  { skill: "Clarity", score: 6 },
+  { skill: "Grammar", score: 8 },
+  { skill: "Communication", score: 5 },
+  { skill: "Structure", score: 4 },
+  { skill: "Depth", score: 3 },
 ];
 
-const dataPromises = [
-  {
-    title: "Your resume file is not kept",
-    text: "The text is read once and saved to your account. The PDF or Word file itself is discarded.",
-  },
-  {
-    title: "Recordings are not kept",
-    text: "Audio is turned into text and then dropped. Only the transcript is saved to your account.",
-  },
-  {
-    title: "You can delete everything",
-    text: "Remove one session, or your whole account with all of its data.",
-  },
+const dataFacts = [
+  { thing: "Your resume file", fate: "Read once, then discarded. We save the text." },
+  { thing: "Your recording", fate: "Turned into text, then discarded." },
+  { thing: "Your account", fate: "Deleted with everything in it, when you say so." },
 ];
 
 const questions = [
   {
     question: "What does it cost?",
     answer:
-      "Nothing. Intervu is free. To keep it that way, each account has a daily limit on practice. If you reach it in the middle of an interview, your progress is saved and you can finish later.",
+      "Nothing. To keep it free, each account has a daily limit on practice. If you reach it in the middle of an interview, your progress is saved and you can finish later.",
   },
   {
-    question: "Do I need a microphone?",
+    question: "Do I have to speak?",
     answer:
       "No. You can type every answer. If you do speak, you also get feedback on pace and filler words.",
   },
@@ -60,212 +47,233 @@ const questions = [
       "No. Each company uses its own software and there is no universal score. Ours is an estimate that shows what commonly goes wrong and how to fix it.",
   },
   {
-    question: "Will it tell me to add skills I do not have?",
+    question: "Will it invent experience for me?",
     answer:
-      "No. It lists keywords missing from your resume and tells you to add only the ones that are true for you.",
+      "Never. Better answers use only what is in your resume and what you said. If a number is missing, you are asked for it.",
   },
   {
-    question: "Why is the feedback so strict?",
+    question: "Why is it so strict?",
     answer:
-      "Polite feedback does not change how you answer. Intervu stays neutral during the interview, as a real interviewer would, and gives you the full report at the end.",
+      "Because polite feedback does not change how you answer. It stays neutral during the interview, as a real interviewer would, and tells you everything at the end.",
   },
 ];
+
+function Bubble({ from, children }: { from: "them" | "you"; children: React.ReactNode }) {
+  return (
+    <p
+      className={
+        from === "them"
+          ? "w-fit max-w-md rounded-2xl rounded-bl-none bg-white px-5 py-3.5 text-ink"
+          : "ml-auto w-fit max-w-md rounded-2xl rounded-br-none bg-blue px-5 py-3.5 text-white"
+      }
+    >
+      <span className="sr-only">{from === "them" ? "Intervu: " : "You: "}</span>
+      {children}
+    </p>
+  );
+}
 
 export default function LandingPage() {
   return (
     <>
-      <section className={`${container} pt-16 pb-20 sm:pt-24`}>
-        <div className="grid items-end gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12">
-          <h1 className="text-5xl leading-[1.04] font-bold sm:text-6xl lg:text-7xl">
-            Find the weak spots before the interviewer does.
+      <section className="bg-blue text-white">
+        <div className={`${container} pt-12 pb-16 sm:pt-16 sm:pb-24`}>
+          <h1 className="display text-[clamp(3.25rem,10.5vw,9.25rem)]">
+            Say it{" "}
+            <span className="rounded-[0.14em] bg-sun px-[0.1em] text-ink">badly</span>
+            <br />
+            here first.
           </h1>
-          <div>
-            <p className="max-w-md text-lg text-muted-foreground">
-              Practise interviews out loud or in writing. Get strict feedback that points
-              to the exact words holding you back.
-            </p>
-            <LinkButton href="/sign-in" size="xl" className="mt-6">
-              Start practising free
-            </LinkButton>
+          <div className="mt-10 grid items-end gap-10 lg:mt-14 lg:grid-cols-[1.9fr_1fr] lg:gap-14">
+            <LiveTake />
+            <div className="max-lg:row-start-1">
+              <p className="max-w-md text-xl leading-snug font-medium sm:text-2xl">
+                Intervu reads your resume, asks the follow-up you hoped to avoid, then
+                marks up every word you said.
+              </p>
+              <LinkButton
+                href="/sign-in"
+                size="xl"
+                className="mt-7 bg-sun text-ink hover:bg-white"
+              >
+                Start an interview, free
+              </LinkButton>
+            </div>
           </div>
-        </div>
-        <div className="mt-14">
-          <AnswerDemo />
-          <p className="mt-3 text-sm text-muted-foreground">
-            Select a highlighted phrase to see the note on it.
-          </p>
         </div>
       </section>
 
-      <section id="practice" className="bg-ink text-ink-foreground">
-        <div className={`${container} py-20 sm:py-24`}>
-          <h2 className="max-w-2xl text-3xl font-bold sm:text-4xl">
-            An interviewer that has read your resume
-          </h2>
-          <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
-            <div className="space-y-5 text-lg text-ink-muted">
-              <p>
-                Choose a role, paste the job description and pick HR, technical,
-                behavioral or mixed. The questions come from what you wrote and what the
-                job asks for.
-              </p>
-              <p>
-                Give a vague answer and you get a follow-up, just as you would in the
-                room. Every answer is saved as you go, so you can close the tab and come
-                back.
+      <section id="try" className="bg-pink text-ink">
+        <div className={`${container} py-16 sm:py-24`}>
+          <h2 className="mb-6 text-xl font-bold">Answer this out loud, right now.</h2>
+          <QuestionDealer />
+        </div>
+      </section>
+
+      <section id="practice" className={`${container} py-20 sm:py-28`}>
+        <h2 className={`${sectionTitle} max-w-4xl`}>Three ways to get less nervous</h2>
+        <div className="mt-12 grid gap-5 lg:grid-cols-12">
+          <article className="flex flex-col rounded-3xl bg-ink p-7 text-white sm:p-10 lg:col-span-7">
+            <h3 className="display text-3xl sm:text-4xl">Mock interview</h3>
+            <p className="mt-4 max-w-lg text-lg text-white/80">
+              HR, technical, behavioral or mixed. Questions come from your resume and the
+              job description. Vague answers get follow-ups.
+            </p>
+            <div className="mt-auto space-y-3 pt-10 text-lg">
+              <Bubble from="them">
+                You led a migration to PostgreSQL. What was the hardest part?
+              </Bubble>
+              <Bubble from="you">Mostly the data. There was a lot of it.</Bubble>
+              <Bubble from="them">
+                How much? And how did you check nothing was lost?
+              </Bubble>
+            </div>
+          </article>
+
+          <article className="flex flex-col rounded-3xl bg-sun p-7 text-ink sm:p-10 lg:col-span-5">
+            <h3 className="display text-3xl sm:text-4xl">Resume check</h3>
+            <p className="mt-4 text-lg">
+              100 points, fixed rules. Every failed check shows the evidence and the fix.
+            </p>
+            <dl className="mt-8 flex h-96 flex-col overflow-hidden rounded-2xl">
+              {resumeWeights.map(({ label, points, tone }) => (
+                <div
+                  key={label}
+                  className={`flex items-center justify-between gap-4 px-5 font-semibold ${tone}`}
+                  style={{ flexGrow: points, flexBasis: 0 }}
+                >
+                  <dt>{label}</dt>
+                  <dd className="display text-2xl tabular-nums">{points}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+
+          <article className="grid gap-10 rounded-3xl bg-tomato p-7 text-ink sm:p-10 lg:col-span-12 lg:grid-cols-2">
+            <div>
+              <h3 className="display text-3xl sm:text-4xl">Conversation</h3>
+              <p className="mt-4 max-w-md text-lg">
+                Daily life, introductions, the workplace or a group discussion. Small
+                corrections stay out of the chat, so you keep talking.
               </p>
             </div>
-            <ol aria-label="Example interview exchange" className="space-y-6 text-lg">
-              <li className="max-w-lg">
-                <span className="text-sm text-ink-muted">Interviewer</span>
-                <p className="mt-1">
-                  Your resume says you led a migration to PostgreSQL. What was the hardest
-                  part?
-                </p>
-              </li>
-              <li className="ml-auto max-w-md border-r-2 border-marker pr-4 text-right">
-                <span className="text-sm text-ink-muted">You</span>
-                <p className="mt-1">Mostly the data. There was a lot of it.</p>
-              </li>
-              <li className="max-w-lg">
-                <span className="text-sm text-ink-muted">Interviewer</span>
-                <p className="mt-1">
-                  How much data was it, and how did you check that nothing was lost?
-                </p>
-              </li>
-            </ol>
-          </div>
+            <div className="space-y-3 text-lg">
+              <Bubble from="you">Yesterday I have met my new manager.</Bubble>
+              <p className="ml-auto w-fit max-w-md rounded-2xl border-2 border-dashed border-ink px-5 py-3">
+                <del className="decoration-2">I have met</del>{" "}
+                <ins className="rounded-md bg-sun px-1.5 font-bold no-underline">
+                  I met
+                </ins>{" "}
+                because “yesterday” is finished.
+              </p>
+              <Bubble from="them">Nice! What was your first impression of them?</Bubble>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section
-        className={`${container} grid gap-16 py-20 sm:py-24 lg:grid-cols-2 lg:gap-20`}
-      >
-        <div>
-          <h2 className="text-3xl font-bold">Check your resume first</h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Compare it with a job description and see each failed check, the evidence for
-            it and how to fix it. Here is how the 100 points are split.
-          </p>
-          <dl className="mt-8 space-y-4">
-            {resumeWeights.map(({ label, points }) => (
-              <div
-                key={label}
-                className="flex justify-between gap-4 bg-[linear-gradient(var(--primary),var(--primary)),linear-gradient(var(--muted),var(--muted))] bg-[position:left_bottom] bg-no-repeat pb-3"
-                style={{ backgroundSize: `${(points / 35) * 100}% 6px, 100% 6px` }}
-              >
-                <dt>{label}</dt>
-                <dd className="font-semibold tabular-nums">{points}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div>
-          <h2 className="text-3xl font-bold">Or just have a conversation</h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Talk about daily life, introduce yourself or rehearse a group discussion.
-            Corrections stay separate from the chat, so the conversation keeps moving.
-          </p>
-          <div className="mt-8 space-y-4">
-            <p className="ml-auto w-fit max-w-sm rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-primary-foreground">
-              Yesterday I have met my new manager.
-            </p>
-            <p className="ml-auto max-w-sm rounded-lg border border-dashed px-4 py-3 text-sm">
-              <del className="text-muted-foreground">I have met</del>{" "}
-              <ins className="rounded-sm bg-marker px-1 text-marker-foreground no-underline">
-                I met
-              </ins>
-              <span className="mt-1 block text-muted-foreground">
-                “Yesterday” is a finished time, so use the simple past.
-              </span>
-            </p>
-            <p className="w-fit max-w-sm rounded-2xl rounded-bl-sm bg-muted px-4 py-3">
-              Nice! What was your first impression of them?
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="feedback" className="border-y bg-card">
-        <div className={`${container} py-20 sm:py-24`}>
-          <h2 className="max-w-xl text-3xl font-bold sm:text-4xl">
-            A report that shows its evidence
-          </h2>
-          <div className="mt-12 divide-y border-y">
-            {reportSections.map(({ title, text }) => (
-              <div
-                key={title}
-                className="grid gap-2 py-7 md:grid-cols-[1fr_1.6fr] md:gap-10"
-              >
-                <h3 className="text-xl font-semibold">{title}</h3>
-                <p className="text-lg text-muted-foreground">{text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="privacy" className={`${container} py-20 sm:py-24`}>
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+      <section id="feedback" className="bg-card">
+        <div
+          className={`${container} grid gap-14 py-20 sm:py-28 lg:grid-cols-[1fr_1.2fr] lg:gap-20`}
+        >
           <div>
-            <h2 className="text-3xl font-bold">Practice is private</h2>
-            <p className="mt-4 text-muted-foreground">
-              Read the{" "}
-              <Link
-                href="/privacy"
-                className="font-medium text-primary underline underline-offset-4"
-              >
-                privacy policy
-              </Link>{" "}
-              for the details.
+            <h2 className={sectionTitle}>Your friends said it was great. It was a 3.</h2>
+            <p className="mt-7 max-w-md text-lg text-muted-foreground">
+              You get six scores, the three changes that matter most, and grammar
+              corrections with the reason. Every criticism quotes your own words, so you
+              can check it yourself.
             </p>
           </div>
-          <dl className="space-y-7">
-            {dataPromises.map(({ title, text }) => (
-              <div key={title}>
-                <dt className="text-lg font-semibold">{title}</dt>
-                <dd className="mt-1 text-muted-foreground">{text}</dd>
-              </div>
-            ))}
-          </dl>
+          <figure className="rounded-3xl border-2 border-foreground p-6 sm:p-9">
+            <figcaption className="font-bold">
+              Example report: one answer, out of 10
+            </figcaption>
+            <dl className="mt-6 space-y-3">
+              {exampleScores.map(({ skill, score }) => (
+                <div
+                  key={skill}
+                  className="grid grid-cols-[8.5rem_1fr_1.5rem] items-center gap-3"
+                >
+                  <dt>{skill}</dt>
+                  <dd className="order-last text-right font-bold tabular-nums">
+                    {score}
+                  </dd>
+                  <div aria-hidden className="h-5 rounded-md bg-muted">
+                    <div
+                      className={`h-full rounded-md ${score < 5 ? "bg-tomato" : "bg-primary"}`}
+                      style={{ width: `${score * 10}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </dl>
+            <blockquote className="mt-8 rounded-2xl rounded-bl-none bg-sun p-5 text-lg text-ink">
+              You said <strong>“it was much faster”</strong>. How much? Give the load time
+              before and after.
+            </blockquote>
+          </figure>
         </div>
       </section>
 
-      <section id="questions" className={`${container} pb-20 sm:pb-24`}>
-        <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr]">
-          <h2 className="text-3xl font-bold">Questions</h2>
-          <div className="divide-y border-y">
+      <section id="data" className={`${container} py-20 sm:py-28`}>
+        <h2 className={sectionTitle}>What happens to your data</h2>
+        <dl className="mt-12 border-t-2 border-foreground">
+          {dataFacts.map(({ thing, fate }) => (
+            <div
+              key={thing}
+              className="grid gap-1 border-b-2 border-foreground py-6 md:grid-cols-2 md:items-baseline md:gap-8"
+            >
+              <dt className="text-2xl font-bold sm:text-3xl">{thing}</dt>
+              <dd className="text-lg text-muted-foreground sm:text-xl">{fate}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6">
+          <Link
+            href="/privacy"
+            className="font-bold text-primary underline decoration-2 underline-offset-4"
+          >
+            Read the privacy policy
+          </Link>
+        </p>
+      </section>
+
+      <section id="questions" className="bg-card">
+        <div className={`${container} py-20 sm:py-28`}>
+          <h2 className={sectionTitle}>Your turn to ask</h2>
+          <div className="mt-10 grid gap-3">
             {questions.map(({ question, answer }) => (
-              <details key={question} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              <details
+                key={question}
+                className="group rounded-2xl bg-muted open:bg-pink open:text-ink"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-xl font-bold outline-none focus-visible:ring-4 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   {question}
                   <span
                     aria-hidden
-                    className="text-2xl leading-none text-primary transition-transform group-open:rotate-45 motion-reduce:transition-none"
+                    className="text-3xl leading-none transition-transform group-open:rotate-45"
                   >
                     +
                   </span>
                 </summary>
-                <p className="max-w-prose pb-6 text-muted-foreground">{answer}</p>
+                <p className="max-w-3xl px-6 pb-6 text-lg">{answer}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-ink text-ink-foreground">
-        <div
-          className={`${container} flex flex-col items-start gap-8 py-16 md:flex-row md:items-center md:justify-between`}
-        >
-          <h2 className="max-w-xl text-3xl font-bold sm:text-4xl">
-            Your next interview should not be your first attempt.
+      <section className="bg-blue text-white">
+        <div className={`${container} py-20 sm:py-28`}>
+          <h2 className="display max-w-5xl text-[clamp(2.75rem,8vw,7rem)]">
+            So, tell me about yourself.
           </h2>
           <LinkButton
             href="/sign-in"
             size="xl"
-            className="bg-marker text-marker-foreground hover:bg-marker/85"
+            className="mt-10 bg-sun text-ink hover:bg-white"
           >
-            Start practising free
+            Start an interview, free
           </LinkButton>
         </div>
       </section>
