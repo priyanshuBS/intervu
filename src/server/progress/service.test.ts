@@ -141,6 +141,14 @@ async function fill(id: string) {
     result: {} as never,
     createdAt: at("05T10:00"),
   });
+  await db.insert(schema.pronunciationChecks).values({
+    userId: id,
+    text: "Hello",
+    accent: "en-IN",
+    score: 80,
+    scores: {} as never,
+    createdAt: at("06T10:00"),
+  });
 }
 
 beforeEach(async () => {
@@ -168,7 +176,11 @@ describe("progress", () => {
 
   it("counts practice only when something was answered", async () => {
     const times = await listPracticeTimes(testDb.db, "a");
-    expect(times.sort()).toEqual([at("01T10:00").getTime(), at("04T10:15").getTime()]);
+    expect(times.sort()).toEqual([
+      at("01T10:00").getTime(),
+      at("04T10:15").getTime(),
+      at("06T10:00").getTime(),
+    ]);
   });
 
   it("finds the same mistake across interviews and conversations, newest first", async () => {
@@ -200,15 +212,16 @@ describe("progress", () => {
   });
 
   it("merges the history and says when there is more", async () => {
-    const some = await listHistory(testDb.db, "a", 3);
+    const some = await listHistory(testDb.db, "a", 4);
     expect(some.sessions.map(({ kind }) => kind)).toEqual([
+      "pronunciation",
       "ats",
       "conversation",
       "interview",
     ]);
     expect(some.hasMore).toBe(true);
-    const all = await listHistory(testDb.db, "a", 5);
-    expect(all.sessions).toHaveLength(5);
+    const all = await listHistory(testDb.db, "a", 6);
+    expect(all.sessions).toHaveLength(6);
     expect(all.hasMore).toBe(false);
   });
 });
@@ -220,6 +233,7 @@ describe("deleting an account", () => {
       interviews: 3,
       conversations: 1,
       atsChecks: 1,
+      pronunciation: 1,
     });
     await deleteAccount(db, { id: "a", email: "a@example.com" });
 
@@ -228,7 +242,7 @@ describe("deleting an account", () => {
       (value): value is PgTable & { userId: never } =>
         typeof value === "object" && value !== null && "userId" in value,
     );
-    expect(tables.length).toBeGreaterThanOrEqual(7);
+    expect(tables.length).toBeGreaterThanOrEqual(8);
     for (const table of tables) {
       const count = (id: string) => db.$count(table, eq(table.userId, id));
       expect([getTableConfig(table).name, await count("a")]).toEqual([

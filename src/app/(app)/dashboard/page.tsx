@@ -8,6 +8,7 @@ import { listConversations } from "@/server/conversations/repository";
 import { getDb } from "@/server/db";
 import { listInterviews } from "@/server/interviews/repository";
 import { listPracticeTimes } from "@/server/progress/service";
+import { getPronunciation } from "@/server/pronunciation";
 import { countResumes } from "@/server/resumes/repository";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
@@ -159,6 +160,19 @@ export default async function DashboardPage() {
             </LinkButton>
           </div>
         </section>
+        {getPronunciation() && (
+          <section className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-3xl bg-card p-7 sm:p-12 lg:col-span-2">
+            <div>
+              <h2 className="display text-3xl">Say it clearly</h2>
+              <p className="mt-4 max-w-prose text-lg">
+                Read a short text aloud and see which words were not clear.
+              </p>
+            </div>
+            <LinkButton href="/pronunciation" size="xl">
+              Check my pronunciation
+            </LinkButton>
+          </section>
+        )}
       </div>
     </>
   );

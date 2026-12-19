@@ -4,10 +4,12 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { requireUser } from "@/server/auth/current-user";
+import { getPronunciation } from "@/server/pronunciation";
 
 const NAV = [
   { href: "/interviews", label: "Interviews" },
   { href: "/conversations", label: "Conversation" },
+  { href: "/pronunciation", label: "Pronunciation" },
   { href: "/ats", label: "ATS check" },
   { href: "/resumes", label: "Resumes" },
   { href: "/progress", label: "Progress" },
@@ -15,6 +17,7 @@ const NAV = [
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   await requireUser();
+  const nav = NAV.filter(({ href }) => href !== "/pronunciation" || getPronunciation());
 
   return (
     <>
@@ -27,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             aria-label="Main"
             className="order-last flex w-full flex-wrap gap-x-5 gap-y-2 font-semibold sm:gap-x-6 sm:order-none sm:mr-auto sm:ml-10 sm:w-auto"
           >
-            {NAV.map(({ href, label }) => (
+            {nav.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { AtsResultView } from "@/components/ats-result-view";
 import { DeleteButton } from "@/components/delete-button";
+import { EmailReport } from "@/components/email-report";
 import { LinkButton } from "@/components/link-button";
 import { getAtsCheck } from "@/server/ats/service";
 import { requireUser } from "@/server/auth/current-user";
@@ -45,10 +46,11 @@ export default async function AtsResultPage({ params }: PageProps<"/ats/[id]">) 
         fileName={check.fileName}
         jobTitle={check.jobTitle}
       />
-      <div className="mt-12">
+      <div className="mt-12 flex flex-wrap items-center gap-3">
         <LinkButton href="/ats" size="xl">
           Check again
         </LinkButton>
+        <EmailReport kind="ats" id={check.id} />
       </div>
     </>
   );

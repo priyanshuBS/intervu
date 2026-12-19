@@ -6,6 +6,7 @@ import { z } from "zod";
 import { DeleteButton } from "@/components/delete-button";
 import { AnswerReviews, ReportSummary } from "@/components/interview-report-view";
 import { ContinueButton, InterviewRoom } from "@/components/interview-room";
+import { EmailReport } from "@/components/email-report";
 import { LinkButton } from "@/components/link-button";
 import { ReportBuilder } from "@/components/report-builder";
 import { combineSpeech } from "@/lib/speech";
@@ -75,10 +76,11 @@ function Content({ interview, turns }: { interview: Interview; turns: Turn[] }) 
           answer !== null && feedback ? [{ ...turn, answer, feedback }] : [],
         )}
       />
-      <div className="border-t-2 border-foreground pt-10">
+      <div className="flex flex-wrap items-center gap-3 border-t-2 border-foreground pt-10">
         <LinkButton href="/interviews/new" size="xl">
           Practise again
         </LinkButton>
+        <EmailReport kind="interview" id={interview.id} />
       </div>
     </>
   );

@@ -2,11 +2,11 @@
 
 An interview and communication coach. Practise interviews and conversations, check your resume, and get strict feedback that quotes your own words.
 
-**Status:** phase 7 of 8 (sign-in, resumes, spoken mock interviews with a full report, the ATS checker, conversation practice, progress charts and account deletion). See [docs/PROGRESS.md](docs/PROGRESS.md) for what works today and [docs/SPEC.md](docs/SPEC.md) for the full plan.
+**Status:** all 8 planned phases are built: sign-in, resumes, spoken mock interviews, the ATS checker, conversation practice, progress, pronunciation and report emails. See [docs/PROGRESS.md](docs/PROGRESS.md) for details, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) to put it online and [docs/SPEC.md](docs/SPEC.md) for the original plan.
 
 ## Stack
 
-Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Neon Postgres, Drizzle ORM, Better Auth, Groq, Vitest.
+Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Neon Postgres, Drizzle ORM, Better Auth, Groq, Azure Speech, Resend, Vitest.
 
 ## Run it locally
 
@@ -26,9 +26,13 @@ You need Node.js 22 or newer.
 5. Add this authorized redirect URI: `http://localhost:3000/api/auth/callback/google`
 6. Copy the client ID and secret into `.env.local`.
 
-### Email sign-in
+### Email
 
-Set `RESEND_API_KEY` and `EMAIL_FROM` to offer emailed sign-in codes. The address in `EMAIL_FROM` must use exactly the domain verified in Resend, including any subdomain. Without both values, only Google sign-in is shown.
+Set `RESEND_API_KEY` and `EMAIL_FROM` to offer emailed sign-in codes and reports. The address in `EMAIL_FROM` must use exactly the domain verified in Resend, including any subdomain. Without both values, only Google sign-in is shown.
+
+### Pronunciation practice
+
+Create a free [Speech service](https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices) in Azure, then set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` (the short name, such as `centralindia`). Without both values, the feature is hidden.
 
 ### Daily limits
 
@@ -48,6 +52,6 @@ AI requests are limited per user and for the whole app, because the Groq free pl
 ## Layout
 
 - `src/app`: pages and API routes. Everything in `(app)` requires sign-in.
-- `src/server`: server-only code (environment, database, auth, AI, resumes, interviews, ATS checks, conversations, progress)
+- `src/server`: server-only code (environment, database, auth, AI, resumes, interviews, ATS checks, conversations, pronunciation, progress)
 - `src/components`, `src/lib`: shared UI and helpers
 - `drizzle`: database migrations

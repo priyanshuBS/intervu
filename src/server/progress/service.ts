@@ -8,9 +8,11 @@ import {
   conversationTurns,
   interviews,
   interviewTurns,
+  pronunciationChecks,
 } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 import { listInterviews } from "@/server/interviews/repository";
+import { listPronunciationChecks } from "@/server/pronunciation/service";
 
 // Every query filters by the user's id.
 
@@ -62,10 +64,13 @@ const PERIOD_SECONDS = 15 * 60;
  */
 export async function listPracticeTimes(db: Db, userId: string): Promise<number[]> {
   const period = (
-    column: typeof interviewTurns.answeredAt | typeof conversationTurns.answeredAt,
+    column:
+      | typeof interviewTurns.answeredAt
+      | typeof conversationTurns.answeredAt
+      | typeof pronunciationChecks.createdAt,
   ) =>
     sql<number>`floor(extract(epoch from ${column}) / ${sql.raw(String(PERIOD_SECONDS))})::int`;
-  const [interviewRows, conversationRows] = await Promise.all([
+  const [interviewRows, conversationRows, pronunciationRows] = await Promise.all([
     db
       .selectDistinct({ period: period(interviewTurns.answeredAt) })
       .from(interviewTurns)
@@ -78,9 +83,15 @@ export async function listPracticeTimes(db: Db, userId: string): Promise<number[
       .where(
         and(eq(conversations.userId, userId), isNotNull(conversationTurns.answeredAt)),
       ),
+    db
+      .selectDistinct({ period: period(pronunciationChecks.createdAt) })
+      .from(pronunciationChecks)
+      .where(eq(pronunciationChecks.userId, userId)),
   ]);
   const periods = new Set(
-    [...interviewRows, ...conversationRows].map((row) => row.period),
+    [...interviewRows, ...conversationRows, ...pronunciationRows].map(
+      (row) => row.period,
+    ),
   );
   return [...periods].map((value) => value * PERIOD_SECONDS * 1000);
 }
@@ -150,18 +161,22 @@ export async function listRecurringMistakes(
   return findRecurring(newestFirst.flatMap(({ items }) => items));
 }
 
-/** Interviews, conversations and ATS checks together, newest first. */
+/** Interviews, conversations, ATS and pronunciation checks together, newest first. */
 export async function listHistory(db: Db, userId: string, limit: number) {
   // One more than needed, to know whether there are older ones.
-  const [interviewRows, conversationRows, atsRows] = await Promise.all([
-    listInterviews(db, userId, limit + 1),
-    listConversations(db, userId, limit + 1),
-    listAtsChecks(db, userId, limit + 1),
-  ]);
+  const [interviewRows, conversationRows, atsRows, pronunciationRows] = await Promise.all(
+    [
+      listInterviews(db, userId, limit + 1),
+      listConversations(db, userId, limit + 1),
+      listAtsChecks(db, userId, limit + 1),
+      listPronunciationChecks(db, userId, limit + 1),
+    ],
+  );
   const all = [
     ...interviewRows.map((row) => ({ kind: "interview" as const, ...row })),
     ...conversationRows.map((row) => ({ kind: "conversation" as const, ...row })),
     ...atsRows.map((row) => ({ kind: "ats" as const, ...row })),
+    ...pronunciationRows.map((row) => ({ kind: "pronunciation" as const, ...row })),
   ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   return { sessions: all.slice(0, limit), hasMore: all.length > limit };
 }
@@ -173,6 +188,10 @@ export async function countSessions(db: Db, userId: string) {
       interviews: db.$count(interviews, eq(interviews.userId, userId)),
       conversations: db.$count(conversations, eq(conversations.userId, userId)),
       atsChecks: db.$count(atsChecks, eq(atsChecks.userId, userId)),
+      pronunciation: db.$count(
+        pronunciationChecks,
+        eq(pronunciationChecks.userId, userId),
+      ),
     })
     .from(sql`(select 1) as one`);
   return row;

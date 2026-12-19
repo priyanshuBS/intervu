@@ -64,7 +64,13 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] One history of all interviews, conversations and ATS checks
   - [x] Account page: delete the account and all data after typing DELETE
   - [x] Checked end to end in a browser with temporary accounts
-- [ ] **Phase 8: pronunciation, email and deployment guide**
+- [x] **Phase 8: pronunciation, email and deployment guide**
+  - [x] Read a text aloud and get Azure's scores for accuracy, fluency and completeness, with unclear, skipped and added words
+  - [x] Indian English by default, with American and British English
+  - [x] Email a finished interview, conversation or ATS report to yourself
+  - [x] Robots file, sitemap and [deployment guide](DEPLOYMENT.md)
+  - [x] Checked end to end in a browser, with local stand-ins for Azure and Resend
+  - [ ] Check with a real Azure key: none was available on 2026-12-20
 
 ## Planned tables
 
@@ -78,6 +84,7 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 | `interviews`, `interview_turns`              | Setup, questions, original and edited answers, feedback, report (done) |
 | `job_requirements`                           | Cached job requirements, so ATS scores stay stable (done)              |
 | `ats_checks`                                 | Score, failed checks and suggestions (done)                            |
+| `pronunciation_checks`                       | Text, accent and scores. No audio (done)                               |
 | `conversations`, `conversation_turns`        | Topic, messages, replies, corrections and summary (done)               |
 
 ## Decisions
@@ -113,6 +120,10 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **One AI request per conversation reply.** It returns the answer and the correction together, because the free plan allows about 100 chat requests a day. First messages are fixed texts.
 - **A wrong correction is worse than a missed one.** The prompt says so, and code drops corrections that are not in the user's words, only change punctuation, or finish a cut-off sentence. On 2026-12-20 the smaller `gpt-oss-20b` left 7 of 7 correct sentences alone and fixed 4 of 4 wrong ones.
 - **Spoken conversation replies are sent at once,** without a check like in interviews, so that talking feels natural.
+- **Pronunciation is scored by Azure only,** from a recording of a known text. Transcripts from Whisper are never used for it. Microsoft documents two shapes for the answer, so `azure.ts` reads both.
+- **The browser converts recordings to 16 kHz WAV** (`wav.ts`), because Azure's REST API does not accept WebM. Recordings stop at 28 seconds, because Azure scores at most 30.
+- **Pronunciation is hidden without an Azure key.** Earlier results stay readable in the history.
+- **Reports are emailed only to the address of the account,** at most 5 per user and 40 in total a day, so that sign-in codes still fit in Resend's free 100.
 - **Charts need no library.** Positions are percentages in plain HTML and SVG (`score-chart.tsx`), so they render on the server and fit every width.
 - **Each correction has a type** (`MISTAKE_TYPES`), chosen by the AI in the same request. Only types seen at least twice are shown. Corrections from before phase 7 have no type and are not grouped.
 - **The streak uses `answered_at`.** Opening a session does not count as practice. Deleting a session also removes its practice days.

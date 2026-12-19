@@ -11,6 +11,8 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { UsageKind } from "@/server/ai/usage";
+import type { Accent, PronunciationScores } from "@/lib/pronunciation";
 import type {
   AnswerMode,
   Correction,
@@ -267,13 +269,34 @@ export const conversationTurns = pgTable(
 );
 
 /** One row per request to an AI model, used for daily limits. Holds no user content. */
+export const pronunciationChecks = pgTable(
+  "pronunciation_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    accent: text("accent").$type<Accent>().notNull(),
+    score: integer("score").notNull(),
+    scores: jsonb("scores").$type<PronunciationScores>().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("pronunciation_checks_user_id_created_at_idx").on(
+      table.userId,
+      table.createdAt,
+    ),
+  ],
+);
+
 export const usageEvents = pgTable(
   "usage_events",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     // Kept without an owner after account deletion, so the app-wide count stays correct.
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
-    kind: text("kind").$type<"chat" | "speech" | "voice">().notNull(),
+    kind: text("kind").$type<UsageKind>().notNull(),
     purpose: text("purpose").notNull(),
     inputTokens: integer("input_tokens"),
     outputTokens: integer("output_tokens"),

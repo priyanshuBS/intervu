@@ -15,7 +15,7 @@ const sections = [
   {
     title: "What we do not keep",
     paragraphs: [
-      "We do not keep the original resume file after its text has been read, or your voice recordings after they have been turned into text.",
+      "We do not keep the original resume file after its text has been read, or your voice recordings after they have been turned into text or scored.",
     ],
   },
   {
@@ -29,7 +29,7 @@ const sections = [
     paragraphs: [
       "Google handles sign-in if you choose it, and Resend delivers the codes and reports we email you. Neon hosts the database and Vercel hosts the website. Groq receives resume text, job descriptions, answers and recordings in order to transcribe them and write questions and feedback.",
       "We keep the job title and list of skills read from a job description for reuse, so that resume scores stay the same. That list is not linked to you and stays after you delete your data.",
-      "If you use pronunciation practice, Microsoft Azure processes that recording.",
+      "If you use pronunciation practice, Microsoft Azure receives that recording and the text you read, and returns the scores.",
     ],
   },
   {
@@ -48,6 +48,6 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="19 December 2026" sections={sections} />
+    <LegalPage title="Privacy policy" updated="20 December 2026" sections={sections} />
   );
 }

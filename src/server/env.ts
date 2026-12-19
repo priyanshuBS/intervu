@@ -24,7 +24,12 @@ const envSchema = z
     DAILY_AI_REQUESTS_PER_USER: z.coerce.number().int().positive().default(40),
     DAILY_AI_REQUESTS_TOTAL: z.coerce.number().int().positive().default(95),
     AZURE_SPEECH_KEY: optional,
-    AZURE_SPEECH_REGION: optional,
+    AZURE_SPEECH_REGION: z
+      .string()
+      .regex(/^[a-z0-9]+$/, "must be the short name, such as centralindia")
+      .optional(),
+    DAILY_PRONUNCIATION_PER_USER: z.coerce.number().int().positive().default(8),
+    DAILY_PRONUNCIATION_TOTAL: z.coerce.number().int().positive().default(20),
     RESEND_API_KEY: optional,
     EMAIL_FROM: optional,
   })

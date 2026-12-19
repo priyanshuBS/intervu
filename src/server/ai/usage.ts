@@ -6,8 +6,11 @@ import { AiError, waitText } from "./errors";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type UsageLimits = { perUser: number; total: number };
-/** chat: text. speech: recordings to text. voice: questions read aloud. */
-export type UsageKind = "chat" | "speech" | "voice";
+/**
+ * chat: text. speech: recordings to text. voice: questions read aloud. pronunciation: Azure.
+ * email: reports, not sign-in codes. Each kind has its own limit.
+ */
+export type UsageKind = "chat" | "speech" | "voice" | "pronunciation" | "email";
 
 /**
  * Records a request before it is made, so that parallel requests cannot slip past the limit.
@@ -53,7 +56,7 @@ export async function reserveUsage(
   throw overUser
     ? new AiError(
         "user_limit",
-        `You have used today's practice limit. Try again in ${wait}.`,
+        `You have reached your limit for today. Try again in ${wait}.`,
       )
     : new AiError(
         "app_limit",

@@ -7,6 +7,7 @@ import {
   type InterviewStatus,
   type InterviewType,
 } from "@/lib/interview";
+import { type Accent, ACCENTS } from "@/lib/pronunciation";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 export const formatDate = (date: Date) => dateFormat.format(date);
@@ -77,6 +78,26 @@ export const atsRow = (check: {
     ? "General resume check"
     : (check.jobTitle ?? "Match with the job"),
   detail: check.fileName,
+  createdAt: check.createdAt,
+  result: check.score,
+});
+
+const MAX_TITLE = 70;
+
+export const pronunciationRow = (check: {
+  id: string;
+  text: string;
+  accent: Accent;
+  score: number;
+  createdAt: Date;
+}): SessionRow => ({
+  id: check.id,
+  href: `/pronunciation/${check.id}`,
+  title:
+    check.text.length > MAX_TITLE
+      ? `${check.text.slice(0, MAX_TITLE).trimEnd()}…`
+      : check.text,
+  detail: ACCENTS[check.accent].label,
   createdAt: check.createdAt,
   result: check.score,
 });

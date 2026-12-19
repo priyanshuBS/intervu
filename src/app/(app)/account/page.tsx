@@ -18,6 +18,9 @@ export default async function AccountPage() {
     { label: "Interviews", count: sessions.interviews },
     { label: "Conversations", count: sessions.conversations },
     { label: "ATS checks", count: sessions.atsChecks },
+    ...(sessions.pronunciation > 0
+      ? [{ label: "Pronunciation", count: sessions.pronunciation }]
+      : []),
   ];
 
   return (
@@ -27,7 +30,7 @@ export default async function AccountPage() {
         {user.name && <span className="font-bold">{user.name}, </span>}
         {user.email}
       </p>
-      <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-y-2 border-foreground py-8 sm:grid-cols-4">
+      <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-y-2 border-foreground py-8 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {contents.map(({ label, count }) => (
           <div key={label} className="flex flex-col-reverse gap-1">
             <dt>{label}</dt>

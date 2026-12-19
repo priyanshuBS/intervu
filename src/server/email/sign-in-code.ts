@@ -1,3 +1,4 @@
+import { emailLayout } from "./layout";
 import type { Email } from "./send-email";
 
 export const SIGN_IN_CODE_MINUTES = 10;
@@ -11,27 +12,12 @@ export function signInCodeEmail(to: string, code: string): Email {
     to,
     subject: `${code} is your Intervu sign-in code`,
     text: `Your Intervu sign-in code is ${code}\n\n${expiry}\n\n${ignore}`,
-    html: `<!doctype html>
-<html lang="en">
-  <body style="margin:0;padding:32px 16px;background:#f2f3fa;font-family:Arial,Helvetica,sans-serif;color:#11142b">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border-radius:20px">
-            <tr>
-              <td style="padding:32px">
-                <p style="margin:0;font-size:20px;font-weight:bold">Intervu</p>
-                <p style="margin:28px 0 12px;font-size:16px">Your sign-in code:</p>
+    html: emailLayout(
+      `<p style="margin:28px 0 12px;font-size:16px">Your sign-in code:</p>
                 <p style="margin:0;padding:18px;background:#ffe45c;border-radius:12px;font-size:34px;font-weight:bold;letter-spacing:8px;text-align:center">${code}</p>
                 <p style="margin:20px 0 0;font-size:15px;line-height:1.5">${expiry}</p>
-                <p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#555a75">${ignore}</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>`,
+                <p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#555a75">${ignore}</p>`,
+      440,
+    ),
   };
 }

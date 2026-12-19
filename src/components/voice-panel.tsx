@@ -33,7 +33,7 @@ export function VoicePanel({
       {phase === "recording" && analyser ? (
         <>
           <LevelMeter analyser={analyser} />
-          <Timer onEnd={() => void voice.finish()} />
+          <RecordingTimer max={MAX_RECORDING_SECONDS} onEnd={() => void voice.finish()} />
           <Button size="xl" className={inkButton} onClick={() => void voice.finish()}>
             {doneLabel}
           </Button>
@@ -74,7 +74,7 @@ export function VoicePanel({
   );
 }
 
-function Timer({ onEnd }: { onEnd: () => void }) {
+export function RecordingTimer({ max, onEnd }: { max: number; onEnd: () => void }) {
   const [seconds, setSeconds] = useState(0);
   const end = useEffectEvent(onEnd);
 
@@ -83,21 +83,21 @@ function Timer({ onEnd }: { onEnd: () => void }) {
     const timer = setInterval(() => {
       const elapsed = Math.floor((Date.now() - start) / 1000);
       setSeconds(elapsed);
-      if (elapsed >= MAX_RECORDING_SECONDS) {
+      if (elapsed >= max) {
         clearInterval(timer);
         end();
       }
     }, 250);
     return () => clearInterval(timer);
-  }, []);
+  }, [max]);
 
-  const left = MAX_RECORDING_SECONDS - seconds;
+  const left = max - seconds;
   const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   return (
     <p className="text-xl font-bold tabular-nums">
       <span className="sr-only">Recording. </span>
       {clock}
-      {left <= 30 && `, ${left} seconds left`}
+      {left <= Math.min(30, max / 3) && `, ${left} seconds left`}
     </p>
   );
 }

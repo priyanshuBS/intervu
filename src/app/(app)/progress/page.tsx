@@ -8,7 +8,9 @@ import {
   conversationRow,
   formatDate,
   interviewRow,
+  pronunciationRow,
   SessionList,
+  type SessionRow,
 } from "@/components/session-list";
 import { MISTAKE_TYPES, SKILL_KEYS, SKILLS } from "@/lib/interview";
 import { requireUser } from "@/server/auth/current-user";
@@ -107,11 +109,16 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
         <h2 className="display mb-8 text-4xl sm:text-5xl">History</h2>
         <SessionList
           rows={history.sessions.map((session) => {
-            if (session.kind === "conversation") return conversationRow(session);
-            const row =
-              session.kind === "interview" ? interviewRow(session) : atsRow(session);
-            const kind = session.kind === "interview" ? "Interview" : "ATS check";
-            return { ...row, detail: `${kind}: ${row.detail}` };
+            switch (session.kind) {
+              case "conversation":
+                return conversationRow(session);
+              case "interview":
+                return withKind("Interview", interviewRow(session));
+              case "ats":
+                return withKind("ATS check", atsRow(session));
+              case "pronunciation":
+                return withKind("Pronunciation", pronunciationRow(session));
+            }
           })}
         />
         {history.hasMore && shown < MAX_SHOWN && (
@@ -129,6 +136,11 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
     </>
   );
 }
+
+const withKind = (kind: string, row: SessionRow): SessionRow => ({
+  ...row,
+  detail: `${kind}: ${row.detail}`,
+});
 
 function InterviewProgress({ scores }: { scores: InterviewScore[] }) {
   if (scores.length < 2) {

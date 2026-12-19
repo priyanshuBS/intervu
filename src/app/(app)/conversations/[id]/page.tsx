@@ -7,6 +7,7 @@ import { type ChatTurn, ConversationChat } from "@/components/conversation-chat"
 import { ConversationRoom, SummaryButton } from "@/components/conversation-room";
 import { ConversationSummaryView } from "@/components/conversation-summary-view";
 import { DeleteButton } from "@/components/delete-button";
+import { EmailReport } from "@/components/email-report";
 import { LinkButton } from "@/components/link-button";
 import { topicTitle } from "@/lib/conversation";
 import { requireUser } from "@/server/auth/current-user";
@@ -105,10 +106,11 @@ function Content({
           />
         </div>
       </section>
-      <div className="mt-12 border-t-2 border-foreground pt-10">
+      <div className="mt-12 flex flex-wrap items-center gap-3 border-t-2 border-foreground pt-10">
         <LinkButton href="/conversations" size="xl">
           Talk again
         </LinkButton>
+        {conversation.summary && <EmailReport kind="conversation" id={conversation.id} />}
       </div>
     </>
   );
