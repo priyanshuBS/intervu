@@ -2,7 +2,7 @@
 
 An interview and communication coach. Practise interviews and conversations, check your resume, and get strict feedback that quotes your own words.
 
-**Status:** phase 1 of 8 (setup, database and sign-in). See [docs/PROGRESS.md](docs/PROGRESS.md) for what works today and [docs/SPEC.md](docs/SPEC.md) for the full plan.
+**Status:** phase 2 of 8 (sign-in, resume upload and resume profiles). See [docs/PROGRESS.md](docs/PROGRESS.md) for what works today and [docs/SPEC.md](docs/SPEC.md) for the full plan.
 
 ## Stack
 
@@ -30,6 +30,10 @@ You need Node.js 22 or newer.
 
 Set `RESEND_API_KEY` and `EMAIL_FROM` to offer emailed sign-in codes. The address in `EMAIL_FROM` must use exactly the domain verified in Resend, including any subdomain. Without both values, only Google sign-in is shown.
 
+### Daily limits
+
+AI requests are limited per user and for the whole app, because the Groq free plan allows about 100 a day per model. Change `DAILY_AI_REQUESTS_PER_USER` and `DAILY_AI_REQUESTS_TOTAL` if your plan allows more.
+
 ## Commands
 
 | Command               | What it does                                                |
@@ -44,6 +48,6 @@ Set `RESEND_API_KEY` and `EMAIL_FROM` to offer emailed sign-in codes. The addres
 ## Layout
 
 - `src/app`: pages and API routes. Everything in `(app)` requires sign-in.
-- `src/server`: server-only code (environment, database, auth)
+- `src/server`: server-only code (environment, database, auth, AI, resumes)
 - `src/components`, `src/lib`: shared UI and helpers
 - `drizzle`: database migrations

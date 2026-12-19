@@ -4,7 +4,7 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
 
 ## Checklist
 
-- [ ] **Phase 1: setup, git, database and auth**
+- [x] **Phase 1: setup, git, database and auth**
   - [x] Git identity, ignore rules, spec
   - [x] Next.js, Tailwind, shadcn/ui, design tokens, light and dark mode
   - [x] Environment validation at startup
@@ -13,8 +13,15 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
   - [x] Server-side protection for private pages
   - [x] Landing, sign-in, privacy and terms pages
   - [x] Migration, sessions and sign-out checked against the real Neon database
-  - [ ] Full Google sign-in completed by a person in a browser
-- [ ] **Phase 2: resume upload and profile**
+  - [x] Full Google sign-in completed by a person in a browser
+- [x] **Phase 2: resume upload and profile**
+  - [x] PDF and DOCX upload with content checks, text extraction and clear errors
+  - [x] Structured profile, with a retry when it could not be built during upload
+  - [x] Several resumes per user, with delete
+  - [x] Groq module: timeouts, retries, 429 handling, strict JSON, one retry if invalid
+  - [x] Daily limits per user and for the whole app
+  - [x] Checked end to end against Neon and Groq with an invented resume
+  - [ ] Checked by a person with real resumes
 - [ ] **Phase 3: text mock interview and report**
 - [ ] **Phase 4: voice input and output**
 - [ ] **Phase 5: ATS checker**
@@ -26,15 +33,15 @@ Read this file and [SPEC.md](SPEC.md) at the start of every session.
 
 Each is added by a migration in the phase that first uses it. All belong to a user and are deleted with the account.
 
-| Table                                        | Purpose                                                         |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| `user`, `session`, `account`, `verification` | Sign-in (done)                                                  |
-| `resumes`                                    | Extracted text and structured profile, not the original file    |
-| `usage_events`                               | Model usage per user, for daily limits                          |
-| `interviews`, `interview_turns`              | Setup, questions, original and edited answers, feedback, report |
-| `job_requirements`                           | Cached job requirements, so ATS scores stay stable              |
-| `ats_checks`                                 | Score, failed checks and suggestions                            |
-| `conversations`, `conversation_messages`     | Chat, corrections and summary                                   |
+| Table                                        | Purpose                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `user`, `session`, `account`, `verification` | Sign-in (done)                                                      |
+| `resumes`                                    | Extracted text and structured profile, not the original file (done) |
+| `usage_events`                               | Model usage per user, for daily limits (done)                       |
+| `interviews`, `interview_turns`              | Setup, questions, original and edited answers, feedback, report     |
+| `job_requirements`                           | Cached job requirements, so ATS scores stay stable                  |
+| `ats_checks`                                 | Score, failed checks and suggestions                                |
+| `conversations`, `conversation_messages`     | Chat, corrections and summary                                       |
 
 ## Decisions
 
@@ -51,6 +58,12 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 - **Sign-in limits are stored in the database,** because memory is not shared between serverless instances. Per IP address: 5 emails and 15 code checks in 10 minutes.
 - **Design system.** Flat blocks of ultramarine, yellow, tomato, pink and ink (`--blue`, `--sun`, `--tomato`, `--pink`, `--ink`), the same in both themes. Headlines use the `display` class (Archivo, expanded). Speech bubbles with one square corner are the recurring shape. Text is ink on yellow, tomato and pink, and white on blue and ink.
 
+- **All Groq calls go through `getAi()`** in `src/server/ai`. User content is sent as JSON in the user message, never inside the instructions.
+- **Limits count the last 24 hours,** not a calendar day: 40 requests per user and 95 for the app by default. A request is recorded before it is sent, so parallel requests cannot pass the limit, and given back if Groq never processed it.
+- **The profile is checked against the resume text in code.** Skills, jobs, projects, schools and certificates that do not appear in the text are dropped.
+- **Resume text is capped at 18,000 characters,** so one request fits in Groq's free limit of 8K tokens per minute.
+- **Wrap queries that carry user content in `hideQueryValues()`,** because Drizzle puts query values in its error messages.
+
 ## Before launch
 
 - The landing page, privacy policy and terms describe the finished product. Do not publish the site until those features work, and check each claim against the code.
@@ -63,4 +76,4 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 ## Known issues
 
 - `npm audit` reports 4 moderate findings from an old `esbuild` inside `drizzle-kit`. It affects only esbuild's own development server, which this project does not use. The suggested fix downgrades `drizzle-kit`, so it is not applied.
-- Later phases: Drizzle errors can include query values. Do not let them reach logs when queries carry resume text or transcripts.
+- Text inside Word headers, footers and text boxes is not read. Many ATS tools skip it too, so phase 5 should warn about it.
