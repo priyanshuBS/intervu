@@ -1,3 +1,4 @@
+import { interviewerFor } from "@/lib/interviewer";
 import { type AnswerMode, type InterviewSetup, MAX_ANSWER } from "@/lib/interview";
 import type { ResumeProfile } from "@/lib/resume";
 import { measureSpeech } from "@/lib/speech";
@@ -102,7 +103,12 @@ export async function speakQuestion(
   const { turns } = await load(db, userId, request.interviewId);
   const turn = turns.find((item) => item.id === request.turnId);
   if (!turn) throw new UserError(NOT_FOUND);
-  return ai.speak({ userId, text: turn.question });
+  // The voice matches the face of the interviewer on the screen.
+  return ai.speak({
+    userId,
+    text: turn.question,
+    voice: interviewerFor(request.interviewId).voice,
+  });
 }
 
 const spokenNames = ({ experience, projects, education, skills }: ResumeProfile) => [

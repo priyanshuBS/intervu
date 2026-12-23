@@ -246,6 +246,8 @@ export function createAi({
   async function speak(request: {
     userId: string;
     text: string;
+    /** One of the model's voices. The configured voice is used when it is left out. */
+    voice?: string;
   }): Promise<Uint8Array<ArrayBuffer>> {
     const parts = splitForSpeech(toSpeakable(request.text), MAX_VOICE_CHARACTERS);
     const files = await Promise.all(
@@ -258,7 +260,12 @@ export function createAi({
         try {
           const response = await callWithRetry(() =>
             client.audio.speech.create(
-              { model: voiceModel, voice, input, response_format: "wav" },
+              {
+                model: voiceModel,
+                voice: request.voice ?? voice,
+                input,
+                response_format: "wav",
+              },
               { timeout: TIMEOUT_MS, maxRetries: 0 },
             ),
           );
