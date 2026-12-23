@@ -12,8 +12,7 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "e2e": "node scripts/e2e.mjs"
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
