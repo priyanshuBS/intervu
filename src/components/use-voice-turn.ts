@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { z } from "zod";
 import { MicrophoneError, type Recording, startRecording } from "@/lib/record";
-import { canSpeak, speak } from "@/lib/speak";
+import { canSpeak, type Speaker, speak } from "@/lib/speak";
 
 const responseSchema = z.union([
   z.object({ transcript: z.string() }),
@@ -34,6 +34,8 @@ export function useVoiceTurn({
   hasAnswer,
   readAloud,
   handsFree,
+  speaker = null,
+  isReady = true,
   onRecorded,
   onTranscript,
 }: {
@@ -45,6 +47,10 @@ export function useVoiceTurn({
   readAloud: boolean;
   /** Open the microphone as soon as the text has been spoken. False while the user types. */
   handsFree: boolean;
+  /** A face that speaks the text, such as the 3D interviewer. */
+  speaker?: Speaker | null;
+  /** False while that face is still loading, so that the first question waits for it. */
+  isReady?: boolean;
   onRecorded: () => void;
   onTranscript: (transcript: string) => void;
 }) {
@@ -71,7 +77,7 @@ export function useVoiceTurn({
   /** Speaks without changing what is on the screen. */
   function play(onDone: () => void = () => {}) {
     stopSpeaking.current?.();
-    stopSpeaking.current = speak(text, `${url}/voice`, onDone);
+    stopSpeaking.current = speak(text, `${url}/voice`, onDone, speaker);
   }
 
   function ask(thenListen = false) {
@@ -162,13 +168,12 @@ export function useVoiceTurn({
     }
   });
   const leave = useEffectEvent(stopEverything);
+  useEffect(() => leave, []);
   useEffect(() => {
+    if (!isReady) return;
     const timer = setTimeout(() => begin(), 400);
-    return () => {
-      clearTimeout(timer);
-      leave();
-    };
-  }, []);
+    return () => clearTimeout(timer);
+  }, [isReady]);
 
   return {
     phase,

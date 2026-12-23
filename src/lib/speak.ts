@@ -2,6 +2,15 @@
 const NATURAL_VOICE_TIMEOUT_MS = 8_000;
 const VOICE_LIST_TIMEOUT_MS = 1_500;
 
+/**
+ * Something that speaks with a face, such as the 3D interviewer. It plays the recording itself, so
+ * that the lips move with it. Without a recording it moves the lips while the browser speaks.
+ * Resolves when it has finished, or false when it could not play the recording.
+ */
+export type Speaker = {
+  say(audio: ArrayBuffer | null, text: string, signal: AbortSignal): Promise<boolean>;
+};
+
 /** False before the first click on the page, when browsers block sound. */
 export const canSpeak = () => navigator.userActivation?.hasBeenActive ?? true;
 
@@ -9,27 +18,47 @@ export const canSpeak = () => navigator.userActivation?.hasBeenActive ?? true;
  * Plays the natural voice from `audioUrl`, or reads `text` with the browser's voice when that
  * is not available. Calls `onDone` once, at the end. Returns a stop function.
  */
-export function speak(text: string, audioUrl: string, onDone: () => void): () => void {
+export function speak(
+  text: string,
+  audioUrl: string,
+  onDone: () => void,
+  speaker?: Speaker | null,
+): () => void {
   const controller = new AbortController();
   const { signal } = controller;
 
   async function run() {
-    const played = await playNaturalVoice(audioUrl, signal);
-    if (!played && !signal.aborted) await playBrowserVoice(text, signal);
+    const played = await playNaturalVoice(audioUrl, text, signal, speaker);
+    if (!played && !signal.aborted) {
+      // The face moves its lips for as long as the browser's voice speaks.
+      const lips = new AbortController();
+      void speaker?.say(null, text, AbortSignal.any([signal, lips.signal]));
+      await playBrowserVoice(text, signal);
+      lips.abort();
+    }
     if (!signal.aborted) onDone();
   }
   void run();
   return () => controller.abort();
 }
 
-async function playNaturalVoice(url: string, signal: AbortSignal): Promise<boolean> {
+async function playNaturalVoice(
+  url: string,
+  text: string,
+  signal: AbortSignal,
+  speaker?: Speaker | null,
+): Promise<boolean> {
   let source: string | undefined;
   try {
     const response = await fetch(url, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(NATURAL_VOICE_TIMEOUT_MS)]),
     });
     if (!response.ok) return false;
-    source = URL.createObjectURL(await response.blob());
+    const blob = await response.blob();
+    if (speaker && (await speaker.say(await blob.arrayBuffer(), text, signal)))
+      return true;
+    if (signal.aborted) return true;
+    source = URL.createObjectURL(blob);
     const audio = new Audio(source);
     const ended = new Promise<boolean>((resolve) => {
       audio.onended = () => resolve(true);

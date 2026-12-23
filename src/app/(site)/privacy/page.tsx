@@ -16,6 +16,7 @@ const sections = [
     title: "What we do not keep",
     paragraphs: [
       "We do not keep the original resume file after its text has been read, or your voice recordings after they have been turned into text or scored.",
+      "In an interview your camera is shown only on your own screen, so that it feels like a video call. The picture is never recorded, sent or stored, and you can turn the camera off at any time.",
     ],
   },
   {

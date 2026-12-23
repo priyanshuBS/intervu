@@ -43,7 +43,7 @@ export default async function InterviewPage({ params }: PageProps<"/interviews/[
           action={deleteInterviewAction.bind(null, interview.id)}
         />
       </div>
-      <Content interview={interview} turns={turns} />
+      <Content interview={interview} turns={turns} userName={user.name} />
     </>
   );
 }
@@ -52,11 +52,26 @@ export default async function InterviewPage({ params }: PageProps<"/interviews/[
 const spokenStats = ({ answerMode, speech }: Turn) =>
   answerMode === "voice" && speech ? [speech] : [];
 
-function Content({ interview, turns }: { interview: Interview; turns: Turn[] }) {
+function Content({
+  interview,
+  turns,
+  userName,
+}: {
+  interview: Interview;
+  turns: Turn[];
+  userName: string;
+}) {
   const answered = turns.filter((turn) => turn.answer !== null);
 
   if (interview.status === "active") {
-    return <Room interview={interview} turns={turns} answeredCount={answered.length} />;
+    return (
+      <Room
+        interview={interview}
+        turns={turns}
+        answeredCount={answered.length}
+        userName={userName}
+      />
+    );
   }
   if (!interview.report) {
     const evaluated = answered.filter((turn) => turn.feedback !== null).length;
@@ -90,7 +105,9 @@ function Room({
   interview,
   turns,
   answeredCount,
+  userName,
 }: {
+  userName: string;
   interview: Interview;
   turns: Turn[];
   answeredCount: number;
@@ -123,6 +140,7 @@ function Room({
           }}
           isLast={turns.length >= questionCount}
           canEnd={answeredCount > 0}
+          userName={userName}
         />
       ) : (
         <div className="rounded-3xl bg-muted p-7 sm:p-10">
