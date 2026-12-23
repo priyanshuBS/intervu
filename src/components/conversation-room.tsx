@@ -14,6 +14,7 @@ import {
 } from "@/components/conversation-chat";
 import { Button } from "@/components/ui/button";
 import { ErrorText, useAction } from "@/components/use-action";
+import { ReadAloudToggle } from "@/components/read-aloud-toggle";
 import { useStoredChoice } from "@/components/use-stored-choice";
 import { useVoiceTurn } from "@/components/use-voice-turn";
 import { VoicePanel } from "@/components/voice-panel";
@@ -36,6 +37,7 @@ export function ConversationRoom({
   // After the first recording, the microphone opens by itself.
   const [handsFree, setHandsFree] = useState(false);
   const [showCorrections, setShowCorrections] = useStoredChoice("show-corrections");
+  const [readAloud, setReadAloud] = useStoredChoice("read-aloud");
   const last = turns[turns.length - 1];
   const canFinish = turns.some(({ reply }) => reply !== null);
 
@@ -71,6 +73,8 @@ export function ConversationRoom({
           canFinish={canFinish}
           mode={mode}
           onModeChange={setMode}
+          readAloud={readAloud}
+          onReadAloudChange={setReadAloud}
           handsFree={handsFree}
           onRecorded={() => setHandsFree(true)}
         />
@@ -90,6 +94,8 @@ function Reply({
   canFinish,
   mode,
   onModeChange,
+  readAloud,
+  onReadAloudChange,
   handsFree,
   onRecorded,
 }: {
@@ -100,6 +106,8 @@ function Reply({
   canFinish: boolean;
   mode: AnswerMode;
   onModeChange: (mode: AnswerMode) => void;
+  readAloud: boolean;
+  onReadAloudChange: (readAloud: boolean) => void;
   handsFree: boolean;
   onRecorded: () => void;
 }) {
@@ -114,8 +122,8 @@ function Reply({
     text: turn.message,
     url: `/api/conversations/${conversationId}/turns/${turn.id}`,
     hasAnswer: draft !== "",
-    autoStart: mode === "voice",
-    handsFree,
+    readAloud,
+    handsFree: handsFree && mode === "voice",
     onRecorded,
     // Sent at once, so that talking feels like a conversation and not like a form.
     onTranscript: (text) => {
@@ -215,6 +223,13 @@ function Reply({
           <Volume2Icon aria-hidden />
           Hear it again
         </Button>
+        <ReadAloudToggle
+          checked={readAloud}
+          onChange={(on) => {
+            onReadAloudChange(on);
+            voice.changeReadAloud(on);
+          }}
+        />
         {mode === "voice" && (
           <Button
             variant="link"

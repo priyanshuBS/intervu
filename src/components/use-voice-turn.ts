@@ -32,7 +32,7 @@ export function useVoiceTurn({
   text,
   url,
   hasAnswer,
-  autoStart,
+  readAloud,
   handsFree,
   onRecorded,
   onTranscript,
@@ -41,8 +41,9 @@ export function useVoiceTurn({
   url: string;
   /** True when there is already an answer to go back to. */
   hasAnswer: boolean;
-  autoStart: boolean;
-  /** Open the microphone as soon as the text has been spoken. */
+  /** Say the text aloud as soon as it appears. The user chooses this, whatever the answer mode. */
+  readAloud: boolean;
+  /** Open the microphone as soon as the text has been spoken. False while the user types. */
   handsFree: boolean;
   onRecorded: () => void;
   onTranscript: (transcript: string) => void;
@@ -131,6 +132,22 @@ export function useVoiceTurn({
     }
   }
 
+  /** Stops the voice but leaves a recording alone. */
+  function quiet() {
+    stopSpeaking.current?.();
+    stopSpeaking.current = null;
+    setPhase((current) =>
+      current === "asking" ? (hasAnswer ? "heard" : "ready") : current,
+    );
+  }
+
+  /** Turning reading aloud on says the text now, and turning it off stops the voice at once. */
+  function changeReadAloud(on: boolean) {
+    if (!on) quiet();
+    else if (phase === "ready") ask();
+    else if (phase === "heard") play();
+  }
+
   /** Stops all sound and recording, for example before typing or leaving. */
   function reset() {
     stopEverything();
@@ -139,7 +156,10 @@ export function useVoiceTurn({
   }
 
   const begin = useEffectEvent(() => {
-    if (autoStart && phase === "ready" && !hasActed.current && canSpeak()) ask(handsFree);
+    if (readAloud && phase !== "recording" && !hasActed.current && canSpeak()) {
+      if (phase === "ready") ask(handsFree);
+      else play();
+    }
   });
   const leave = useEffectEvent(stopEverything);
   useEffect(() => {
@@ -163,7 +183,8 @@ export function useVoiceTurn({
       if (unsent) void send(unsent);
     },
     reset,
-    stopSpeaking: () => stopSpeaking.current?.(),
+    stopSpeaking: quiet,
+    changeReadAloud,
   };
 }
 

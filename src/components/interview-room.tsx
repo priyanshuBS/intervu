@@ -10,6 +10,8 @@ import {
 import { AnswerEditor } from "@/components/answer-editor";
 import { Button } from "@/components/ui/button";
 import { ErrorText, useAction } from "@/components/use-action";
+import { ReadAloudToggle } from "@/components/read-aloud-toggle";
+import { useStoredChoice } from "@/components/use-stored-choice";
 import { useVoiceTurn } from "@/components/use-voice-turn";
 import { VoicePanel } from "@/components/voice-panel";
 import type { AnswerMode } from "@/lib/interview";
@@ -31,6 +33,7 @@ export function InterviewRoom(props: RoomProps) {
   const [mode, setMode] = useState<AnswerMode>("voice");
   // After the first recording, later questions open the microphone by themselves.
   const [handsFree, setHandsFree] = useState(false);
+  const [readAloud, setReadAloud] = useStoredChoice("read-aloud");
 
   return (
     <Turn
@@ -38,6 +41,8 @@ export function InterviewRoom(props: RoomProps) {
       {...props}
       mode={mode}
       onModeChange={setMode}
+      readAloud={readAloud}
+      onReadAloudChange={setReadAloud}
       handsFree={handsFree}
       onRecorded={() => setHandsFree(true)}
     />
@@ -51,11 +56,15 @@ function Turn({
   canEnd,
   mode,
   onModeChange,
+  readAloud,
+  onReadAloudChange,
   handsFree,
   onRecorded,
 }: RoomProps & {
   mode: AnswerMode;
   onModeChange: (mode: AnswerMode) => void;
+  readAloud: boolean;
+  onReadAloudChange: (readAloud: boolean) => void;
   handsFree: boolean;
   onRecorded: () => void;
 }) {
@@ -65,8 +74,8 @@ function Turn({
     text: question.text,
     url: `/api/interviews/${interviewId}/turns/${question.id}`,
     hasAnswer: answer !== "",
-    autoStart: mode === "voice",
-    handsFree,
+    readAloud,
+    handsFree: handsFree && mode === "voice",
     onRecorded,
     onTranscript: setAnswer,
   });
@@ -83,17 +92,27 @@ function Turn({
         >
           {question.text}
         </h1>
-        <Button
-          size="lg"
-          className="mt-6 bg-white/15 text-base text-white hover:bg-white/25"
-          disabled={
-            phase === "asking" || phase === "recording" || phase === "transcribing"
-          }
-          onClick={() => (showEditor ? voice.play() : voice.ask())}
-        >
-          <Volume2Icon aria-hidden />
-          {phase === "asking" ? "Speaking…" : "Hear the question"}
-        </Button>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button
+            size="lg"
+            className="bg-white/15 text-base text-white hover:bg-white/25"
+            disabled={
+              phase === "asking" || phase === "recording" || phase === "transcribing"
+            }
+            onClick={() => (showEditor ? voice.play() : voice.ask())}
+          >
+            <Volume2Icon aria-hidden />
+            {phase === "asking" ? "Speaking…" : "Hear the question"}
+          </Button>
+          <ReadAloudToggle
+            checked={readAloud}
+            onChange={(on) => {
+              onReadAloudChange(on);
+              voice.changeReadAloud(on);
+            }}
+            className="[&_input]:accent-sun"
+          />
+        </div>
       </div>
 
       {showEditor ? (
