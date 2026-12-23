@@ -40,14 +40,15 @@ AI requests are limited per user and for the whole app, because the Groq free pl
 
 ## Commands
 
-| Command               | What it does                                                |
-| --------------------- | ----------------------------------------------------------- |
-| `npm run dev`         | Start the development server                                |
-| `npm run check`       | Lint, type check, test and build. Run before every push     |
-| `npm test`            | Run the tests (uses an in-memory Postgres, no setup needed) |
-| `npm run format`      | Format the code                                             |
-| `npm run db:generate` | Create a migration after changing `src/server/db/schema.ts` |
-| `npm run db:migrate`  | Apply migrations to the database in `.env.local`            |
+| Command               | What it does                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`         | Start the development server                                                                                 |
+| `npm run check`       | Lint, type check, test and build. Run before every push                                                      |
+| `npm test`            | Run the tests (uses an in-memory Postgres, no setup needed)                                                  |
+| `npm run e2e`         | Try every feature in a real browser with the real AI. Needs `npm run dev` running; uses about 20 AI requests |
+| `npm run format`      | Format the code                                                                                              |
+| `npm run db:generate` | Create a migration after changing `src/server/db/schema.ts`                                                  |
+| `npm run db:migrate`  | Apply migrations to the database in `.env.local`                                                             |
 
 ## Layout
 
