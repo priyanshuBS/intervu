@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { isQuoted } from "@/server/ai/grounding";
-import type { Evaluation } from "./prompts";
+import { type Evaluation, repeatsQuestion } from "./prompts";
 import {
   buildSampleAnswer,
   calculateScores,
   checkEvidence,
+  checkCorrections,
   checkEvaluation,
+  dropsPastContinuous,
 } from "./check-feedback";
 
 const scores = (value: number) => ({
@@ -230,4 +232,127 @@ it("calculates scores out of 100 with fixed weights", () => {
     { scores: scores(0) },
   ]);
   expect(result).toMatchObject({ overall: 25, skills: { relevance: 50, grammar: 0 } });
+});
+
+describe("follow-up questions", () => {
+  it("are dropped when they only repeat the question", () => {
+    const question =
+      "What challenges did you face when optimizing the monthly report queries, and how did you decide which indexes to add?";
+    expect(
+      repeatsQuestion(
+        question,
+        "What specific challenges did you encounter optimizing the monthly report queries, and how did you choose the indexes?",
+      ),
+    ).toBe(true);
+    expect(
+      repeatsQuestion(
+        question,
+        "Which query was slowest, and how did you measure the improvement?",
+      ),
+    ).toBe(false);
+    expect(
+      repeatsQuestion(
+        "Tell me about the REST API you built for 40 stores—how did you design its architecture and ensure it scales under load?",
+        "Can you describe the overall architecture of the REST API and how you handled scaling for the 40 stores?",
+      ),
+    ).toBe(true);
+    expect(
+      repeatsQuestion(
+        "Can you walk me through your role at Northwind Traders and what you enjoy most about building the REST API for the 40 stores?",
+        "Can you describe your specific responsibilities on the REST API and what aspects you enjoyed most?",
+      ),
+    ).toBe(true);
+    // Real follow-ups from the same runs.
+    expect(
+      repeatsQuestion(
+        "Can you walk me through your role at Northwind Traders and what a typical day looks like for you?",
+        "Which specific query did you check for the monthly report?",
+      ),
+    ).toBe(false);
+    expect(
+      repeatsQuestion(
+        "Can you walk me through your role at Northwind Traders and what you enjoy most about building the REST API for the 40 stores?",
+        "What specific changes did you make to the query to reduce the report generation time?",
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("corrections from the AI", () => {
+  it("get their kind from the code, not the AI", () => {
+    const corrections = checkCorrections(
+      [
+        {
+          original: "I has written",
+          corrected: "I have written",
+          reason: "",
+          type: "agreement",
+        },
+        {
+          original: "Hello how are you",
+          corrected: "Hello, how are you",
+          reason: "",
+          type: "other",
+        },
+      ],
+      "I has written it. Hello how are you",
+      "text",
+    );
+    expect(corrections.map(({ kind }) => kind)).toEqual(["grammar", "punctuation"]);
+  });
+});
+
+describe("corrections of spoken answers", () => {
+  it("do not finish a sentence the recording cut off, or give instructions", () => {
+    const answer = "The report was slow. You know, I checked the query for";
+    const corrections = checkCorrections(
+      [
+        {
+          original: "I checked the query for",
+          corrected: "I checked the query for errors",
+          reason: "",
+          type: "other",
+        },
+        {
+          original: "You know, I checked the query for",
+          corrected: "You know, I checked the query for ... (complete the object)",
+          reason: "",
+          type: "other",
+        },
+      ],
+      answer,
+      "voice",
+    );
+    expect(corrections).toEqual([]);
+  });
+});
+
+describe("the past continuous", () => {
+  it("is never corrected into the simple past", () => {
+    expect(dropsPastContinuous("was taking nine seconds", "took nine seconds")).toBe(
+      true,
+    );
+    expect(dropsPastContinuous("we were still working", "we worked")).toBe(true);
+    expect(dropsPastContinuous("they was waiting", "they were waiting")).toBe(false);
+    expect(dropsPastContinuous("I have met", "I met")).toBe(false);
+  });
+});
+
+describe("a sentence cut off by the recording", () => {
+  it("is not completed in the summary either", () => {
+    expect(
+      checkCorrections(
+        [
+          {
+            original: "I choose.",
+            corrected: "I choose the report format.",
+            reason: "",
+            type: "other",
+          },
+        ],
+        "Umm, the report was taking nine seconds. You know, I choose.",
+        "voice",
+      ),
+    ).toEqual([]);
+  });
 });

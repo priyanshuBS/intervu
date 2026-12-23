@@ -3,7 +3,11 @@ import type { ConversationSummary, Topic } from "@/lib/conversation";
 import type { Correction } from "@/lib/interview";
 import type { SpeechStats } from "@/lib/speech";
 import type { Ai } from "@/server/ai/create-ai";
-import { MISTAKE_TYPE_RULE, mistakeType } from "@/server/interviews/prompts";
+import {
+  CORRECT_FORMS_RULE,
+  MISTAKE_TYPE_RULE,
+  mistakeType,
+} from "@/server/interviews/prompts";
 
 /** First messages are fixed, so a conversation starts at once and uses no AI request. */
 const OPENINGS: Record<Exclude<Topic, "custom">, string[]> = {
@@ -107,7 +111,7 @@ reply: what you say next.
 
 corrections: the one mistake in last.reply that is most useful to fix, or [].
 - Most replies have no mistake, so [] is the normal result. A wrong correction teaches bad English, which is worse than a missed mistake.
-- Only clear mistakes that no educated native speaker would make: wrong tense with a time word, wrong verb form, agreement, a wrong or missing article or preposition, a word that does not exist. Never change the meaning, the tense of a true story, style, word choice, short or unfinished sentences, punctuation, capital letters, filler words or names.
+- Only clear mistakes that no educated native speaker would make: wrong tense with a time word, wrong verb form, agreement, a wrong or missing article or preposition, a word that does not exist. Never change the meaning, the tense of a true story, style, word choice, short or unfinished sentences, punctuation, capital letters, filler words or names. ${CORRECT_FORMS_RULE}
 - When last.spoken is true, the text is a transcript, so ignore words that were probably misheard.
 - original: the shortest exact phrase from last.reply that shows the mistake, 2 to 8 words. corrected: the same phrase with only the mistake fixed. reason: one short, simple sentence about the rule. ${MISTAKE_TYPE_RULE}`,
     input: {
@@ -151,7 +155,7 @@ export function writeSummary(
         .refine((list) => list.length >= 3),
     }),
     instructions: `You are a strict, honest English coach. Review what a person said in a practice conversation. In the data, "reply" is what the person said and "message" is the other speaker, whom you do not judge. Speak to the person as "you", in simple English.
-- patterns: up to 4 kinds of real grammar mistakes in the replies, the most frequent first. name is at most 5 words, such as "Past tense". rule is one short sentence. examples: up to 3, where original is the shortest exact phrase from a reply and corrected is the same phrase with only the mistake fixed. Leave out anything that an educated native speaker could say, and sentences that were cut off. Use [] if there were no real mistakes.
+- patterns: up to 4 kinds of real grammar mistakes in the replies, the most frequent first. name is at most 5 words, such as "Past tense". rule is one short sentence. examples: up to 3, where original is the shortest exact phrase from a reply and corrected is the same phrase with only the mistake fixed. Leave out anything that an educated native speaker could say, and sentences that were cut off. ${CORRECT_FORMS_RULE} Use [] if there were no real mistakes.
 - vocabulary: up to 5 weak, repeated or unnatural words or phrases, with a better choice for that sentence. said is the exact words from a reply. Do not list grammar mistakes, filler words or one-word replies such as "ok" here. better is words they can say, never a comment. Use [] if nothing would be better.
 - fluency: two or three sentences about how easily they kept the conversation going: the length of the replies, giving reasons and examples, linking ideas, and pace and filler words if measured.speech is there. Use only numbers from measured. Never judge pronunciation or accent, which you cannot hear.
 - tips: exactly 3, most valuable first. title is at most 8 words. action is one or two sentences that say what to practise and how.

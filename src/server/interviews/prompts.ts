@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  type Correction,
   type Difficulty,
   type InterviewType,
   type FactError,
@@ -82,25 +83,49 @@ export async function writeFollowUp(
     purpose: "interview_follow_up",
     schema: z.object({ isVague: z.boolean(), followUp: z.string() }),
     instructions: `You are an interviewer who has just heard an answer. Decide if it needs a follow-up.
-- isVague is true when the answer is generic, avoids the question, hides the person's own part, or claims a result without any detail.
-- isVague is false when it answers the question with concrete detail, even if it is not perfect.
-- followUp: one short question, at most 25 words, about the exact thing that was unclear. Use "" when isVague is false.
+- isVague is true when the answer is about the question but generic, hides the person's own part, or claims a result without any detail.
+- isVague is false when it answers the question with concrete detail, even if it is not perfect. It is also false when the answer ignores the question or talks about something else: the interview then moves on, and the report covers it.
+- followUp: one short question, at most 25 words, about one exact thing the person said that was unclear. Never repeat or rephrase the original question. Use "" when isVague is false.
 - Stay neutral. Never praise, criticise, hint at a better answer or mention vagueness.`,
     input: { role: context.role, question: context.question, answer: context.answer },
     maxOutputTokens: 600,
   });
-  return isVague && followUp.trim() ? followUp.trim() : null;
+  const question = followUp.trim();
+  if (!isVague || !question || repeatsQuestion(context.question, question)) return null;
+  return question;
+}
+
+/** Words of four letters or more, cut to four, so that "scales" and "scaling" match. */
+const wordStems = (text: string) =>
+  new Set(
+    (text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []).map((word) =>
+      word.slice(0, 4),
+    ),
+  );
+
+/** True when half the words of the shorter question are also in the other one. */
+export function repeatsQuestion(question: string, followUp: string): boolean {
+  const [a, b] = [wordStems(question), wordStems(followUp)];
+  const shared = [...a].filter((word) => b.has(word)).length;
+  return shared >= 0.5 * Math.min(a.size, b.size);
 }
 
 const evidence = z.array(z.object({ point: z.string(), quote: z.string() }));
 
 /** Not verified yet: see `checkEvaluation`. */
-export type Evaluation = Omit<TurnFeedback, "sampleAnswer" | "factErrors"> & {
+export type Evaluation = Omit<
+  TurnFeedback,
+  "sampleAnswer" | "factErrors" | "corrections"
+> & {
   factErrors: FactError[];
+  corrections: Omit<Correction, "kind">[];
 };
 
 /** Shared with conversations, so that repeated mistakes can be counted together. */
 export const mistakeType = z.enum(keys(MISTAKE_TYPES));
+/** The model kept "correcting" these. */
+export const CORRECT_FORMS_RULE =
+  "These are correct English and never a mistake: the past continuous for something that was going on (the report was taking nine seconds), the present perfect without a past time word (I have built two APIs), and a sentence that stops in the middle because the recording ended.";
 export const MISTAKE_TYPE_RULE =
   'type is the kind of mistake: agreement for "she don\'t", tense for a wrong time, verb_form for "can to go" or "I am agree", other if nothing fits.';
 
@@ -122,7 +147,7 @@ const evaluationSchema = z.object({
       original: z.string(),
       corrected: z.string(),
       reason: z.string(),
-      kind: z.enum(["grammar", "punctuation"]),
+      // Whether it is grammar or punctuation is decided in code, see checkCorrections.
       type: mistakeType,
     }),
   ),
@@ -152,7 +177,7 @@ Scores are whole numbers from 0 to 10: 0-2 no real answer, 3-4 vague or weak, 5-
 - good: up to 2 points. Use [] if nothing was good. Never praise a wrong statement.
 - missing: up to 3 points about what was weak or left out, most important first. Do not repeat factErrors. Before you list a point, check that the answer does not already say it. Use [] for a complete answer instead of listing rare details.
 - quote: copy the shortest exact phrase from the answer that proves the point, at most 15 words, without adding quotation marks. Use a different phrase for each point. Use "" only when the point is about something that was not said.
-- corrections: up to 4 real grammar or punctuation mistakes. original is the exact wrong words from the answer, and reason is one short sentence. ${MISTAKE_TYPE_RULE} Use [] if there are none. Each mistake appears once. Do not list style preferences or optional commas.
+- corrections: up to 4 real grammar or punctuation mistakes. original is the exact wrong words from the answer, and reason is one short sentence. ${MISTAKE_TYPE_RULE} ${CORRECT_FORMS_RULE} Use [] if there are none. Each mistake appears once. Do not list style preferences or optional commas.
 - When spoken is true, the text is a transcript. Ignore punctuation, capital letters, filler words and words that were probably misheard.
 - Each point is one plain sentence.`,
     input: { role: context.role, resume: context.profile, answers: context.answers },

@@ -68,18 +68,45 @@ const lettersOnly = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
 
+const PAST_CONTINUOUS = /\b(?:was|were)\s+(?:\p{L}+\s+)?\p{L}+ing\b/iu;
+
+/**
+ * "The report was taking nine seconds" is correct, but the model kept changing it to "took".
+ * Changing the past continuous is nearly always style, so it is never shown as a mistake.
+ */
+export const dropsPastContinuous = (original: string, corrected: string) =>
+  PAST_CONTINUOUS.test(original) && !PAST_CONTINUOUS.test(corrected);
+
+/** Lower case, without the full stop that Whisper adds where a recording ended. */
+const withoutEnd = (text: string) =>
+  straighten(text)
+    .toLowerCase()
+    .replace(/[\s.,!?…]+$/u, "");
+
+/** A recording can stop in the middle of a sentence. Finishing it is not a correction. */
+export const completesSentence = (
+  { original, corrected }: { original: string; corrected: string },
+  answer: string,
+) =>
+  withoutEnd(answer).endsWith(withoutEnd(original)) &&
+  withoutEnd(corrected).startsWith(withoutEnd(original));
+
 export function checkCorrections(
-  corrections: Correction[],
+  corrections: Omit<Correction, "kind">[],
   answer: string,
   mode: AnswerMode,
 ): Correction[] {
   return (
     corrections
-      .filter(({ original, corrected }) => {
-        return (
-          isQuoted(original, [answer]) && straighten(original) !== straighten(corrected)
-        );
-      })
+      .filter(
+        ({ original, corrected }) =>
+          isQuoted(original, [answer]) &&
+          straighten(original) !== straighten(corrected) &&
+          // An instruction such as "(complete the sentence)" is not a correction.
+          !/[([]|\.\.\.|…/.test(corrected) &&
+          !(mode === "voice" && completesSentence({ original, corrected }, answer)) &&
+          !dropsPastContinuous(original, corrected),
+      )
       // The model sometimes lists a sentence and then a part of it again.
       .filter(
         ({ original }, index, all) =>
@@ -136,7 +163,7 @@ const clampScore = (score: number) => Math.min(10, Math.max(0, Math.round(score)
 export function checkEvaluation(
   evaluation: Evaluation,
   turn: { answer: string; answerMode: AnswerMode },
-): Evaluation {
+): Omit<TurnFeedback, "sampleAnswer"> & { factErrors: FactError[] } {
   const isShort = countWords(turn.answer) < SHORT_ANSWER_WORDS;
   const scores = Object.fromEntries(
     SKILL_KEYS.map((skill) => {

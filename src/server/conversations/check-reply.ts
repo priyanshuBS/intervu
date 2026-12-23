@@ -18,21 +18,14 @@ const realMistakes = (corrections: Correction[], reply: string) =>
     ({ corrected }) => corrected.trim() !== "",
   );
 
-/** A recording can stop in the middle of a sentence. Finishing it is not a correction. */
-const completesSentence = (
-  { original, corrected }: { original: string; corrected: string },
-  reply: string,
-) =>
-  straighten(reply).toLowerCase().endsWith(straighten(original).toLowerCase()) &&
-  straighten(corrected).toLowerCase().startsWith(straighten(original).toLowerCase());
-
 export function checkCorrection(
   corrections: CoachReply["corrections"],
   reply: string,
 ): Correction | null {
-  const asCorrections = corrections
-    .filter((item) => !completesSentence(item, reply))
-    .map((item) => ({ ...item, kind: "grammar" as const }));
+  const asCorrections = corrections.map((item) => ({
+    ...item,
+    kind: "grammar" as const,
+  }));
   return realMistakes(asCorrections, reply)[0] ?? null;
 }
 
