@@ -117,12 +117,12 @@ function Room({
   const { questionCount } = interview;
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <p className="mb-3 font-semibold">
+    <div className="mx-auto max-w-5xl">
+      <p className="mb-2 font-semibold">
         {interview.role}, question {Math.min(answeredCount + 1, questionCount)} of{" "}
         {questionCount}
       </p>
-      <div aria-hidden className="mb-6 flex gap-1.5">
+      <div aria-hidden className="mb-4 flex gap-1.5">
         {Array.from({ length: questionCount }, (_, index) => (
           <span
             key={index}

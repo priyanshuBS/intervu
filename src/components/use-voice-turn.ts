@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { z } from "zod";
 import { MicrophoneError, type Recording, startRecording } from "@/lib/record";
+import { createSilenceDetector, loudness } from "@/lib/silence";
 import { canSpeak, type Speaker, speak } from "@/lib/speak";
 
 const responseSchema = z.union([
@@ -36,6 +37,7 @@ export function useVoiceTurn({
   handsFree,
   speaker = null,
   isReady = true,
+  isCall = false,
   onRecorded,
   onTranscript,
 }: {
@@ -51,6 +53,11 @@ export function useVoiceTurn({
   speaker?: Speaker | null;
   /** False while that face is still loading, so that the first question waits for it. */
   isReady?: boolean;
+  /**
+   * Like a real call: the microphone opens after the question even when it is not read aloud,
+   * and the answer ends by itself when the user stops talking.
+   */
+  isCall?: boolean;
   onRecorded: () => void;
   onTranscript: (transcript: string) => void;
 }) {
@@ -162,11 +169,28 @@ export function useVoiceTurn({
   }
 
   const begin = useEffectEvent(() => {
-    if (readAloud && phase !== "recording" && !hasActed.current && canSpeak()) {
+    if (phase === "recording" || hasActed.current) return;
+    if (readAloud && canSpeak()) {
       if (phase === "ready") ask(handsFree);
       else play();
-    }
+    } else if (isCall && handsFree && phase === "ready") void listen();
   });
+
+  // In a call, a long pause after speaking ends the answer.
+  const onPause = useEffectEvent(() => void finish());
+  useEffect(() => {
+    if (!isCall || phase !== "recording" || !analyser) return;
+    const isFinished = createSilenceDetector();
+    const samples = new Float32Array(analyser.fftSize);
+    const timer = setInterval(() => {
+      analyser.getFloatTimeDomainData(samples);
+      if (isFinished(loudness(samples), performance.now())) {
+        clearInterval(timer);
+        onPause();
+      }
+    }, 100);
+    return () => clearInterval(timer);
+  }, [isCall, phase, analyser]);
   const leave = useEffectEvent(stopEverything);
   useEffect(() => leave, []);
   useEffect(() => {
