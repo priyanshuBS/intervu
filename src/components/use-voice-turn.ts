@@ -57,6 +57,8 @@ export function useVoiceTurn({
   const stopSpeaking = useRef<(() => void) | null>(null);
   /** Changes whenever earlier asynchronous work must no longer have an effect. */
   const session = useRef(0);
+  /** Set once the user has started something, so the automatic start does not interrupt it. */
+  const hasActed = useRef(false);
 
   function stopEverything() {
     session.current++;
@@ -72,6 +74,7 @@ export function useVoiceTurn({
   }
 
   function ask(thenListen = false) {
+    hasActed.current = true;
     setPhase("asking");
     play(() => {
       if (thenListen) void listen();
@@ -80,6 +83,7 @@ export function useVoiceTurn({
   }
 
   async function listen() {
+    hasActed.current = true;
     stopEverything();
     const current = session.current;
     setProblem(null);
@@ -135,7 +139,7 @@ export function useVoiceTurn({
   }
 
   const begin = useEffectEvent(() => {
-    if (autoStart && phase === "ready" && canSpeak()) ask(handsFree);
+    if (autoStart && phase === "ready" && !hasActed.current && canSpeak()) ask(handsFree);
   });
   const leave = useEffectEvent(stopEverything);
   useEffect(() => {
