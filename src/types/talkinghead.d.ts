@@ -7,11 +7,24 @@ declare module "@met4citizen/talkinghead" {
     wdurations: number[];
   };
 
+  export type TalkingHeadMaterial = {
+    alphaTest: number;
+    alphaToCoverage: boolean;
+    needsUpdate: boolean;
+  };
+
   export class TalkingHead {
     constructor(node: HTMLElement, options?: Record<string, unknown>);
     audioCtx: AudioContext;
     renderer: { toneMappingExposure: number };
     scene: { environmentIntensity: number };
+    armature: {
+      traverse(
+        callback: (object: {
+          material?: TalkingHeadMaterial | TalkingHeadMaterial[];
+        }) => void,
+      ): void;
+    };
     lipsync: Record<string, unknown>;
     isSpeaking: boolean;
     showAvatar(

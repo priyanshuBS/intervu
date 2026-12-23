@@ -2,9 +2,12 @@
  * The 3D interviewers. Both were made for Intervu from CC0 MakeHuman assets (see
  * docs/PROGRESS.md), so they may be served to anyone. Each has a voice that matches.
  */
+/** A blurred office behind the interviewer, rendered for Intervu. */
+export const OFFICE_BACKGROUND = "/interviewers/office-v1.webp";
+
 export const INTERVIEWERS = [
-  { name: "Daniel", model: "/interviewers/daniel-v1.glb", body: "M", voice: "daniel" },
-  { name: "Hannah", model: "/interviewers/hannah-v1.glb", body: "F", voice: "hannah" },
+  { name: "Daniel", model: "/interviewers/daniel-v2.glb", body: "M", voice: "daniel" },
+  { name: "Hannah", model: "/interviewers/hannah-v2.glb", body: "F", voice: "hannah" },
 ] as const;
 
 export type Interviewer = (typeof INTERVIEWERS)[number];

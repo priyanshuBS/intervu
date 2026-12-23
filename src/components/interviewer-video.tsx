@@ -1,7 +1,6 @@
 "use client";
 
 import type { TalkingHead } from "@met4citizen/talkinghead";
-import { LoaderCircleIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Interviewer } from "@/lib/interviewer";
 import { BROWSER_VOICE_MS_PER_WORD, findSpeech, timeWords } from "@/lib/lip-timing";
@@ -93,6 +92,9 @@ export function InterviewerVideo({
         lipsyncModules: [],
         lipsyncLang: "en",
         cameraView: "head",
+        // A little further back than the library's close-up, as a webcam would be.
+        cameraDistance: 0.35,
+        cameraY: 0.1,
         cameraRotateEnable: false,
         cameraPanEnable: false,
         cameraZoomEnable: false,
@@ -103,7 +105,7 @@ export function InterviewerVideo({
         avatarIdleHeadMove: 0.4,
         // Softer light than the library's default, which makes the skin look washed out.
         lightAmbientIntensity: 1,
-        lightDirectColor: 0xffffff,
+        lightDirectColor: 0xfff3e8,
         lightDirectIntensity: 15,
       });
       head.renderer.toneMappingExposure = 0.6;
@@ -117,6 +119,15 @@ export function InterviewerVideo({
       });
       if (cancelled) return;
       clearTimeout(timeout);
+      // Soft edges for hair, brows and lashes, instead of jagged cut-outs.
+      head.armature.traverse((object) => {
+        for (const material of [object.material ?? []].flat()) {
+          if (material.alphaTest > 0) {
+            material.alphaToCoverage = true;
+            material.needsUpdate = true;
+          }
+        }
+      });
       head.makeEyeContact(3000);
       report("ready", createSpeaker(head));
     }
@@ -141,15 +152,6 @@ export function InterviewerVideo({
   return (
     <div className="absolute inset-0">
       <div ref={node} className="absolute inset-0" />
-      {status === "loading" && (
-        <p
-          role="status"
-          className="absolute inset-0 flex items-center justify-center gap-3 font-semibold text-white/80"
-        >
-          <LoaderCircleIcon className="size-5 animate-spin" aria-hidden />
-          Connecting to {interviewer.name}…
-        </p>
-      )}
       {status === "failed" && (
         <div className="absolute inset-0 flex items-center justify-center">
           <span
