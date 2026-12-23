@@ -47,7 +47,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
 
   if (history.sessions.length === 0) {
     return (
-      <section className="rounded-3xl bg-pink p-7 text-ink sm:p-12">
+      <section className="rounded-3xl bg-periwinkle p-7 text-ink sm:p-12">
         <h1 className="display text-4xl sm:text-6xl">Nothing to show yet</h1>
         <p className="mt-5 mb-8 max-w-2xl text-lg">
           Your scores, repeated mistakes and practice days appear here after your first
@@ -176,7 +176,7 @@ function InterviewProgress({ scores }: { scores: InterviewScore[] }) {
       <ScoreChart name="Interview scores" points={toPoints(({ overall }) => overall)} />
 
       <h3 className="mt-14 mb-8 text-xl font-bold">By skill</h3>
-      <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {SKILL_KEYS.map((skill) => (
           <div key={skill}>
             <p className="mb-5 flex items-baseline justify-between gap-3">
@@ -271,7 +271,7 @@ function Mistakes({ mistakes }: { mistakes: RecurringMistake[] }) {
           both count.
         </p>
       ) : (
-        <ul className="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-2">
+        <ul className="mt-8 grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-2">
           {mistakes.map(({ type, count, examples }) => (
             <li key={type} className="min-w-0">
               <h3 className="flex items-baseline justify-between gap-4 text-xl font-bold">

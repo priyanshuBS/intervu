@@ -11,7 +11,7 @@ const resumeWeights = [
   { label: "Keywords and skills", points: 35, tone: "bg-ink text-white" },
   { label: "Parsing and formatting", points: 20, tone: "bg-blue text-white" },
   { label: "Achievements and verbs", points: 20, tone: "bg-tomato" },
-  { label: "Contact and sections", points: 15, tone: "bg-pink" },
+  { label: "Contact and sections", points: 15, tone: "bg-periwinkle" },
   { label: "Length and dates", points: 10, tone: "bg-white" },
 ];
 
@@ -84,7 +84,7 @@ export default function LandingPage() {
             <br />
             here first.
           </h1>
-          <div className="mt-10 grid items-end gap-10 lg:mt-14 lg:grid-cols-[1.9fr_1fr] lg:gap-14">
+          <div className="mt-10 grid grid-cols-1 items-end gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] lg:gap-14">
             <LiveTake />
             <div className="max-lg:row-start-1">
               <p className="max-w-md text-xl leading-snug font-medium sm:text-2xl">
@@ -103,7 +103,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="try" className="bg-pink text-ink">
+      <section id="try" className="bg-periwinkle text-ink">
         <div className={`${container} py-16 sm:py-24`}>
           <h2 className="mb-6 text-xl font-bold">Answer this out loud, right now.</h2>
           <QuestionDealer />
@@ -112,7 +112,7 @@ export default function LandingPage() {
 
       <section id="practice" className={`${container} py-20 sm:py-28`}>
         <h2 className={`${sectionTitle} max-w-4xl`}>Three ways to get less nervous</h2>
-        <div className="mt-12 grid gap-5 lg:grid-cols-12">
+        <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12">
           <article className="flex flex-col rounded-3xl bg-ink p-7 text-white dark:bg-accent sm:p-10 lg:col-span-7">
             <h3 className="display text-3xl sm:text-4xl">Mock interview</h3>
             <p className="mt-4 max-w-lg text-lg text-white/80">
@@ -149,7 +149,7 @@ export default function LandingPage() {
             </dl>
           </article>
 
-          <article className="grid gap-10 rounded-3xl bg-tomato p-7 text-ink sm:p-10 lg:col-span-12 lg:grid-cols-2">
+          <article className="grid grid-cols-1 gap-10 rounded-3xl bg-tomato p-7 text-ink sm:p-10 lg:col-span-12 lg:grid-cols-2">
             <div>
               <h3 className="display text-3xl sm:text-4xl">Conversation</h3>
               <p className="mt-4 max-w-md text-lg">
@@ -221,7 +221,7 @@ export default function LandingPage() {
           {dataFacts.map(({ thing, fate }) => (
             <div
               key={thing}
-              className="grid gap-1 border-b-2 border-foreground py-6 md:grid-cols-2 md:items-baseline md:gap-8"
+              className="grid grid-cols-1 gap-1 border-b-2 border-foreground py-6 md:grid-cols-2 md:items-baseline md:gap-8"
             >
               <dt className="text-2xl font-bold sm:text-3xl">{thing}</dt>
               <dd className="text-lg text-muted-foreground sm:text-xl">{fate}</dd>
@@ -245,7 +245,7 @@ export default function LandingPage() {
             {questions.map(({ question, answer }) => (
               <details
                 key={question}
-                className="group rounded-2xl bg-muted open:bg-pink open:text-ink"
+                className="group rounded-2xl bg-muted open:bg-periwinkle open:text-ink"
               >
                 <summary className="flex list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-xl font-bold outline-none focus-visible:ring-4 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   {question}

@@ -32,7 +32,7 @@ const fillerText = ({ fillers }: SpeechStats) =>
 export function SpeechSummary({ speech }: { speech: SpeechStats }) {
   const total = speech.fillers.reduce((sum, { count }) => sum + count, 0);
   return (
-    <section className="mt-5 grid gap-10 rounded-3xl bg-pink p-7 text-ink sm:grid-cols-2 sm:p-12">
+    <section className="mt-5 grid grid-cols-1 gap-10 rounded-3xl bg-periwinkle p-7 text-ink sm:grid-cols-2 sm:p-12">
       <div>
         <h2 className="text-xl font-bold">Words per minute</h2>
         <p className="display mt-3 text-6xl">{speech.wordsPerMinute}</p>
@@ -62,7 +62,7 @@ export function ReportSummary({
 }) {
   return (
     <>
-      <section className="grid gap-10 rounded-3xl bg-blue p-7 text-white sm:p-12 lg:grid-cols-2 lg:gap-16">
+      <section className="grid grid-cols-1 gap-10 rounded-3xl bg-blue p-7 text-white sm:p-12 lg:grid-cols-2 lg:gap-16">
         <div>
           <h1 className="text-xl font-bold break-words">{role}</h1>
           <p className="display mt-4 text-[clamp(6rem,16vw,12rem)]">
@@ -92,7 +92,7 @@ export function ReportSummary({
 
       <section className="mt-5 rounded-3xl bg-sun p-7 text-ink sm:p-12">
         <h2 className="display text-3xl sm:text-4xl">Work on these three</h2>
-        <ol className="mt-8 grid gap-8 lg:grid-cols-3">
+        <ol className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
           {report.improvements.map(({ title, action }, index) => (
             <li key={index}>
               <h3 className="text-xl font-bold">{title}</h3>
@@ -104,7 +104,7 @@ export function ReportSummary({
 
       {speech && <SpeechSummary speech={speech} />}
 
-      <div className="mt-12 grid gap-12 text-lg lg:grid-cols-2">
+      <div className="mt-12 grid grid-cols-1 gap-12 text-lg lg:grid-cols-2">
         <section>
           <h2 className="mb-6 text-2xl font-bold">Strengths</h2>
           <Points points={report.strengths} empty="Nothing stood out this time." />
@@ -216,7 +216,7 @@ export function AnswerReviews({ answers }: { answers: AnswerReview[] }) {
                   </ul>
                 </div>
               )}
-              <div className="grid gap-10 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
                 <div>
                   <h3 className="mb-3 text-lg font-bold">What was good</h3>
                   <Points points={feedback.good} empty="Nothing to point out here." />
@@ -255,7 +255,7 @@ export function AnswerReviews({ answers }: { answers: AnswerReview[] }) {
                 {feedback.sampleAnswer ? (
                   <>
                     {" "}
-                    <p className="max-w-prose rounded-3xl rounded-br-none bg-pink p-6 text-lg text-ink">
+                    <p className="max-w-prose rounded-3xl rounded-br-none bg-periwinkle p-6 text-lg text-ink">
                       {feedback.sampleAnswer}
                     </p>
                     <p className="mt-3 max-w-prose text-muted-foreground">

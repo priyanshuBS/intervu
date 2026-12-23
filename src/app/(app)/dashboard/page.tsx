@@ -28,7 +28,7 @@ export default async function DashboardPage() {
   return (
     <>
       <section className="rounded-3xl bg-blue p-7 text-white sm:p-12">
-        <h1 className="display text-[clamp(2.75rem,8vw,6.5rem)] break-words">
+        <h1 className="display text-[clamp(1.75rem,8.5vw,6.5rem)] break-words">
           {firstName ? `Hello, ${firstName}.` : "Hello."}
         </h1>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
@@ -42,7 +42,7 @@ export default async function DashboardPage() {
           </LinkButton>
         </div>
       </section>
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="rounded-3xl bg-sun p-7 text-ink sm:p-12">
           <h2 className="display text-3xl">
             {resumeCount === 0
@@ -62,7 +62,7 @@ export default async function DashboardPage() {
             {resumeCount === 0 ? "Upload a resume" : "Open resumes"}
           </LinkButton>
         </section>
-        <section className="rounded-3xl bg-pink p-7 text-ink sm:p-12">
+        <section className="rounded-3xl bg-periwinkle p-7 text-ink sm:p-12">
           <h2 className="display text-3xl">
             {!latest
               ? "Practise an interview"

@@ -82,7 +82,8 @@ export function ScoreChart({
             style={{
               left: `${x}%`,
               width: `${isEnd(index) ? 2 * SIDE : step}%`,
-              minWidth: "0.75rem",
+              // At least 24 px, the smallest tap target that is easy to hit.
+              minWidth: "1.5rem",
             }}
           >
             <span className="absolute inset-y-0 left-1/2 w-px bg-foreground opacity-0 group-hover:opacity-40 group-focus-visible:opacity-40" />

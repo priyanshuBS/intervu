@@ -2,7 +2,7 @@ import type { ResumeProfile } from "@/lib/resume";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-4 border-t-2 border-foreground py-8 md:grid-cols-[1fr_2.6fr] md:gap-10">
+    <section className="grid grid-cols-1 gap-4 border-t-2 border-foreground py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] md:gap-10">
       <h2 className="text-2xl font-bold">{title}</h2>
       <div className="min-w-0 space-y-7">{children}</div>
     </section>
@@ -21,7 +21,7 @@ export function ResumeProfileView({ profile }: { profile: ResumeProfile }) {
             {profile.skills.map((skill) => (
               <li
                 key={skill}
-                className="rounded-lg bg-pink px-3 py-1.5 font-semibold text-ink"
+                className="rounded-lg bg-periwinkle px-3 py-1.5 font-semibold text-ink"
               >
                 {skill}
               </li>

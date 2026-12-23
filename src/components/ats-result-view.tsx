@@ -24,7 +24,7 @@ function Summary({
   jobTitle: string | null;
 }) {
   return (
-    <section className="grid gap-10 rounded-3xl bg-blue p-7 text-white sm:p-12 lg:grid-cols-2 lg:gap-16">
+    <section className="grid grid-cols-1 gap-10 rounded-3xl bg-blue p-7 text-white sm:p-12 lg:grid-cols-2 lg:gap-16">
       <div className="min-w-0">
         <h1 className="text-xl font-bold break-words">
           {result.isGeneral ? "General resume check" : (jobTitle ?? "Match with the job")}
@@ -125,7 +125,7 @@ function Keywords({ matched, missing }: Pick<AtsResult, "matched" | "missing">) 
 function FailedCheck({ check }: { check: AtsCheck }) {
   const { label, style } = SEVERITIES[check.severity];
   return (
-    <li className="grid gap-4 border-t-2 border-foreground py-7 md:grid-cols-[7rem_1fr]">
+    <li className="grid grid-cols-1 gap-4 border-t-2 border-foreground py-7 md:grid-cols-[7rem_minmax(0,1fr)]">
       <p>
         <span className={`rounded-lg px-3 py-1.5 text-sm font-bold ${style}`}>
           <span className="sr-only">Severity: </span>
@@ -177,7 +177,7 @@ function Checks({ checks }: { checks: AtsCheck[] }) {
       {passed.length > 0 && (
         <section className="border-t-2 border-foreground pt-10">
           <h2 className="mb-5 text-2xl font-bold">Already fine</h2>
-          <ul className="grid gap-3 text-lg sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 text-lg sm:grid-cols-2">
             {passed.map(({ id, title }) => (
               <li key={id} className="flex gap-3">
                 <CheckIcon className="mt-1 size-5 shrink-0" aria-hidden />
@@ -193,7 +193,7 @@ function Checks({ checks }: { checks: AtsCheck[] }) {
 
 function Rewrites({ id, rewrites }: { id: string; rewrites: Rewrite[] | null }) {
   return (
-    <section className="mt-12 rounded-3xl bg-pink p-7 text-ink sm:p-12">
+    <section className="mt-12 rounded-3xl bg-periwinkle p-7 text-ink sm:p-12">
       <h2 className="display text-3xl sm:text-4xl">Stronger lines</h2>
       <p className="mt-4 mb-8 max-w-prose text-lg">
         Suggestions use only what your resume says. Fill in every [blank] with a true

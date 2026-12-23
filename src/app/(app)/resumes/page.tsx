@@ -39,7 +39,7 @@ export default async function ResumesPage() {
             <li key={resume.id} className="border-b-2 border-foreground">
               <Link
                 href={`/resumes/${resume.id}`}
-                className="grid gap-1 rounded-sm py-6 outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring sm:px-4 md:grid-cols-[1.4fr_1fr_auto] md:items-baseline md:gap-8"
+                className="grid grid-cols-1 gap-1 rounded-sm py-6 outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-ring sm:px-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-baseline md:gap-8"
               >
                 <span className="min-w-0 text-xl font-bold break-words">
                   {resume.fileName}

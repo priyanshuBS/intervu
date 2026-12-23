@@ -12,7 +12,7 @@
   --color-blue: var(--blue);
   --color-sun: var(--sun);
   --color-tomato: var(--tomato);
-  --color-pink: var(--pink);
+  --color-periwinkle: var(--periwinkle);
   --color-ink: var(--ink);
   --color-marker-foreground: var(--marker-foreground);
   --color-chart-5: var(--chart-5);
@@ -50,7 +50,7 @@
   --blue: oklch(0.47 0.265 268);
   --sun: oklch(0.91 0.16 100);
   --tomato: oklch(0.7 0.2 33);
-  --pink: oklch(0.87 0.085 345);
+  --periwinkle: oklch(0.86 0.075 272);
   --ink: oklch(0.2 0.045 275);
 
   --background: oklch(0.97 0.006 280);
@@ -74,8 +74,8 @@
   --chart-1: var(--blue);
   --chart-2: var(--tomato);
   --chart-3: oklch(0.78 0.16 90);
-  --chart-4: oklch(0.7 0.16 345);
-  --chart-5: oklch(0.62 0.13 170);
+  --chart-4: oklch(0.62 0.13 170);
+  --chart-5: oklch(0.6 0.17 300);
   --radius: 0.75rem;
 }
 
@@ -101,8 +101,8 @@
   --chart-1: oklch(0.68 0.17 270);
   --chart-2: var(--tomato);
   --chart-3: var(--sun);
-  --chart-4: var(--pink);
-  --chart-5: oklch(0.78 0.12 170);
+  --chart-4: oklch(0.78 0.12 170);
+  --chart-5: oklch(0.75 0.13 300);
 }
 
 @layer base {

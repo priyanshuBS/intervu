@@ -27,7 +27,7 @@ export function SignOutButton() {
 
   return (
     <div className="flex items-center gap-2">
-      <span role="alert" className="text-sm text-pink empty:hidden">
+      <span role="alert" className="text-sm text-sun empty:hidden">
         {state === "failed" ? "Sign-out failed." : null}
       </span>
       <Button

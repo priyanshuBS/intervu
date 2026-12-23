@@ -49,7 +49,7 @@ export function InterviewSetupForm({ resumes }: { resumes: ResumeOption[] }) {
         if (!pending) void start(event.currentTarget);
       }}
     >
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div>
           <Label htmlFor="role" className="mb-3 text-lg font-bold">
             Role you want

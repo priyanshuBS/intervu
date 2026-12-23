@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Sign in" };
 const bubbles = [
   { text: "Walk me through your resume.", style: "bg-white -rotate-2 rounded-bl-none" },
   { text: "Um, sure, so basically…", style: "bg-sun rotate-1 self-end rounded-br-none" },
-  { text: "Take your time.", style: "bg-pink -rotate-1 rounded-bl-none" },
+  { text: "Take your time.", style: "bg-periwinkle -rotate-1 rounded-bl-none" },
 ];
 
 const textLink = "font-semibold text-foreground underline underline-offset-4";
@@ -28,7 +28,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const emailEnabled = Boolean(RESEND_API_KEY && EMAIL_FROM);
 
   return (
-    <div className="grid flex-1 lg:grid-cols-[1.15fr_1fr]">
+    <div className="grid grid-cols-1 flex-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <aside className="hidden flex-col justify-between bg-blue p-12 text-white lg:flex">
         <Link href="/" aria-label="Intervu home" className="w-fit">
           <Wordmark />

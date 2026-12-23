@@ -30,7 +30,7 @@ export function ConversationSummaryView({
 
       <section className="mt-5 rounded-3xl bg-sun p-7 text-ink sm:p-12">
         <h2 className="display text-3xl sm:text-4xl">Practise these three</h2>
-        <ol className="mt-8 grid gap-8 lg:grid-cols-3">
+        <ol className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
           {tips.map(({ title: tip, action }, index) => (
             <li key={index}>
               <h3 className="text-xl font-bold">{tip}</h3>
@@ -42,7 +42,7 @@ export function ConversationSummaryView({
 
       {speech && <SpeechSummary speech={speech} />}
 
-      <div className="mt-12 grid gap-12 text-lg lg:grid-cols-2">
+      <div className="mt-12 grid grid-cols-1 gap-12 text-lg lg:grid-cols-2">
         <section className="min-w-0">
           <h2 className="mb-6 text-2xl font-bold">Grammar patterns</h2>
           {patterns.length === 0 && (
