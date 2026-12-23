@@ -62,7 +62,7 @@ export default async function DashboardPage() {
             {resumeCount === 0 ? "Upload a resume" : "Open resumes"}
           </LinkButton>
         </section>
-        <section className="rounded-3xl bg-periwinkle p-7 text-ink sm:p-12">
+        <section className="rounded-3xl bg-mint p-7 text-ink sm:p-12">
           <h2 className="display text-3xl">
             {!latest
               ? "Practise an interview"

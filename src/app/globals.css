@@ -12,7 +12,7 @@
   --color-blue: var(--blue);
   --color-sun: var(--sun);
   --color-tomato: var(--tomato);
-  --color-periwinkle: var(--periwinkle);
+  --color-mint: var(--mint);
   --color-ink: var(--ink);
   --color-marker-foreground: var(--marker-foreground);
   --color-chart-5: var(--chart-5);
@@ -50,7 +50,7 @@
   --blue: oklch(0.47 0.265 268);
   --sun: oklch(0.91 0.16 100);
   --tomato: oklch(0.7 0.2 33);
-  --periwinkle: oklch(0.86 0.075 272);
+  --mint: oklch(0.87 0.12 168);
   --ink: oklch(0.2 0.045 275);
 
   --background: oklch(0.97 0.006 280);

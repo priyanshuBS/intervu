@@ -47,7 +47,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
 
   if (history.sessions.length === 0) {
     return (
-      <section className="rounded-3xl bg-periwinkle p-7 text-ink sm:p-12">
+      <section className="rounded-3xl bg-mint p-7 text-ink sm:p-12">
         <h1 className="display text-4xl sm:text-6xl">Nothing to show yet</h1>
         <p className="mt-5 mb-8 max-w-2xl text-lg">
           Your scores, repeated mistakes and practice days appear here after your first

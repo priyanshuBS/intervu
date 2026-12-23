@@ -32,7 +32,7 @@ const fillerText = ({ fillers }: SpeechStats) =>
 export function SpeechSummary({ speech }: { speech: SpeechStats }) {
   const total = speech.fillers.reduce((sum, { count }) => sum + count, 0);
   return (
-    <section className="mt-5 grid grid-cols-1 gap-10 rounded-3xl bg-periwinkle p-7 text-ink sm:grid-cols-2 sm:p-12">
+    <section className="mt-5 grid grid-cols-1 gap-10 rounded-3xl bg-mint p-7 text-ink sm:grid-cols-2 sm:p-12">
       <div>
         <h2 className="text-xl font-bold">Words per minute</h2>
         <p className="display mt-3 text-6xl">{speech.wordsPerMinute}</p>
@@ -255,7 +255,7 @@ export function AnswerReviews({ answers }: { answers: AnswerReview[] }) {
                 {feedback.sampleAnswer ? (
                   <>
                     {" "}
-                    <p className="max-w-prose rounded-3xl rounded-br-none bg-periwinkle p-6 text-lg text-ink">
+                    <p className="max-w-prose rounded-3xl rounded-br-none bg-mint p-6 text-lg text-ink">
                       {feedback.sampleAnswer}
                     </p>
                     <p className="mt-3 max-w-prose text-muted-foreground">

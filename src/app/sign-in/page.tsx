@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Sign in" };
 const bubbles = [
   { text: "Walk me through your resume.", style: "bg-white -rotate-2 rounded-bl-none" },
   { text: "Um, sure, so basically…", style: "bg-sun rotate-1 self-end rounded-br-none" },
-  { text: "Take your time.", style: "bg-periwinkle -rotate-1 rounded-bl-none" },
+  { text: "Take your time.", style: "bg-mint -rotate-1 rounded-bl-none" },
 ];
 
 const textLink = "font-semibold text-foreground underline underline-offset-4";

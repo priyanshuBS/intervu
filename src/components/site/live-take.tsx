@@ -23,7 +23,7 @@ const words = TAKE.split(" ").map((text) => ({ text, flag: FLAGGED[text] }));
 const flagStyles: Record<Flag, string> = {
   filler: "text-ink/45 line-through decoration-tomato decoration-[3px]",
   we: "rounded-md bg-sun px-1",
-  vague: "rounded-md bg-periwinkle px-1",
+  vague: "rounded-md bg-mint px-1",
 };
 
 const BAR_COUNT = 56;
@@ -120,7 +120,7 @@ export function LiveTake() {
         {[
           { label: "Filler words", value: count("filler"), tone: "bg-tomato" },
           { label: "“We”, not “I”", value: count("we"), tone: "bg-sun" },
-          { label: "Results with a number", value: 0, tone: "bg-periwinkle" },
+          { label: "Results with a number", value: 0, tone: "bg-mint" },
         ].map((item) => (
           <div
             key={item.label}

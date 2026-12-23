@@ -11,7 +11,7 @@ const resumeWeights = [
   { label: "Keywords and skills", points: 35, tone: "bg-ink text-white" },
   { label: "Parsing and formatting", points: 20, tone: "bg-blue text-white" },
   { label: "Achievements and verbs", points: 20, tone: "bg-tomato" },
-  { label: "Contact and sections", points: 15, tone: "bg-periwinkle" },
+  { label: "Contact and sections", points: 15, tone: "bg-mint" },
   { label: "Length and dates", points: 10, tone: "bg-white" },
 ];
 
@@ -103,7 +103,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="try" className="bg-periwinkle text-ink">
+      <section id="try" className="bg-mint text-ink">
         <div className={`${container} py-16 sm:py-24`}>
           <h2 className="mb-6 text-xl font-bold">Answer this out loud, right now.</h2>
           <QuestionDealer />
@@ -245,7 +245,7 @@ export default function LandingPage() {
             {questions.map(({ question, answer }) => (
               <details
                 key={question}
-                className="group rounded-2xl bg-muted open:bg-periwinkle open:text-ink"
+                className="group rounded-2xl bg-muted open:bg-mint open:text-ink"
               >
                 <summary className="flex list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-xl font-bold outline-none focus-visible:ring-4 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   {question}

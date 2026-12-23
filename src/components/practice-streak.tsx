@@ -30,7 +30,7 @@ const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "
 export function PracticeStreak({ times }: { times: number[] }) {
   const streak = useStreak(times);
   return (
-    <section className="grid grid-cols-1 gap-10 rounded-3xl bg-periwinkle p-7 text-ink sm:p-12 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-16">
+    <section className="grid grid-cols-1 gap-10 rounded-3xl bg-mint p-7 text-ink sm:p-12 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-16">
       <div>
         <h2 className="text-xl font-bold">Practice streak</h2>
         <p className="display mt-3 text-7xl sm:text-8xl">

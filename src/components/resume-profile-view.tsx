@@ -21,7 +21,7 @@ export function ResumeProfileView({ profile }: { profile: ResumeProfile }) {
             {profile.skills.map((skill) => (
               <li
                 key={skill}
-                className="rounded-lg bg-periwinkle px-3 py-1.5 font-semibold text-ink"
+                className="rounded-lg bg-mint px-3 py-1.5 font-semibold text-ink"
               >
                 {skill}
               </li>

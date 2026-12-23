@@ -193,7 +193,7 @@ function Checks({ checks }: { checks: AtsCheck[] }) {
 
 function Rewrites({ id, rewrites }: { id: string; rewrites: Rewrite[] | null }) {
   return (
-    <section className="mt-12 rounded-3xl bg-periwinkle p-7 text-ink sm:p-12">
+    <section className="mt-12 rounded-3xl bg-mint p-7 text-ink sm:p-12">
       <h2 className="display text-3xl sm:text-4xl">Stronger lines</h2>
       <p className="mt-4 mb-8 max-w-prose text-lg">
         Suggestions use only what your resume says. Fill in every [blank] with a true

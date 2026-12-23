@@ -118,7 +118,7 @@ export function PronunciationResult({
         )}
       </section>
 
-      <section className="mt-5 rounded-3xl bg-periwinkle p-7 text-ink sm:p-12">
+      <section className="mt-5 rounded-3xl bg-mint p-7 text-ink sm:p-12">
         <h2 className="display text-3xl sm:text-4xl">Words to practise</h2>
         {unclear.length === 0 ? (
           <p className="mt-4 text-lg">Every word you read was clear.</p>

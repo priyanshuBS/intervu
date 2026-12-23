@@ -100,7 +100,7 @@ Each is added by a migration in the phase that first uses it. All belong to a us
 
 - **Email codes, not passwords or links.** There is no password to store or reset, and a code works when the email is opened on another device. Codes are hashed, last 10 minutes and allow 5 attempts.
 - **Sign-in limits are stored in the database,** because memory is not shared between serverless instances. Per IP address: 5 emails and 15 code checks in 10 minutes.
-- **Design system.** Flat blocks of ultramarine, yellow, tomato, periwinkle and ink (`--blue`, `--sun`, `--tomato`, `--periwinkle`, `--ink`), the same in both themes. Headlines use the `display` class (Archivo, expanded). Speech bubbles with one square corner are the recurring shape. Text is ink on yellow, tomato and periwinkle, and white on blue and ink.
+- **Design system.** Flat blocks of ultramarine, yellow, tomato, mint and ink (`--blue`, `--sun`, `--tomato`, `--mint`, `--ink`), the same in both themes. Headlines use the `display` class (Archivo, expanded). Speech bubbles with one square corner are the recurring shape. Text is ink on yellow, tomato and mint, and white on blue and ink.
 
 - **All Groq calls go through `getAi()`** in `src/server/ai`. User content is sent as JSON in the user message, never inside the instructions.
 - **Limits count the last 24 hours,** not a calendar day: 40 requests per user and 95 for the app by default. A request is recorded before it is sent, so parallel requests cannot pass the limit, and given back if Groq never processed it.
